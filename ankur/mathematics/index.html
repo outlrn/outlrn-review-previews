@@ -1806,7 +1806,8 @@ const QF=(()=>{
  const TYPES=[['pyq','PYQ'],['institute','INST'],['original','ORIG']];
  const TYPE_LABEL=Object.fromEntries(TYPES);
  const LEVEL_TITLE={1:'Level 1 · JEE Main easy, NEET',2:'Level 2 · JEE Main medium',3:'Level 3 · JEE Main hard, JEE Advanced'};
- let key=null,onChange=()=>{},state={level:[],type:[]},cache=null;
+ const EXAMS=[['JEE','JEE'],['NEET','NEET']];
+ let key=null,onChange=()=>{},state={level:[],type:[],exam:[]},cache=null;
 
  // Provenance text in priority order: explicit kind (P&C, sequence-series),
  // derived display kind, then the root bank's legacy provenance string.
@@ -1823,9 +1824,26 @@ const QF=(()=>{
   if(q.parent&&!q.sourceRef)return 'original';
   return null;
  }
+ // Exam (JEE / NEET) is derived like Type, never required in the source.
+ // An explicit `exam` ('JEE', 'NEET' or an array of both) wins. Otherwise the
+ // source text decides (NEET / AIPMT -> NEET, JEE -> JEE). An item with no exam
+ // wording of its own (an AI practice variant) inherits its core's exams, and a
+ // core with none (institute or original question) is JEE.
+ const EXAM_KEYS=EXAMS.map(([k])=>k);
+ function examsOf(q){
+  const ex=q.exam,list=(Array.isArray(ex)?ex:ex?[ex]:[]).map(x=>String(x).toUpperCase()).filter(x=>EXAM_KEYS.includes(x));
+  if(list.length)return list;
+  const src=String(q.source||'');
+  const found=[];
+  if(/\bNEET\b|AIPMT|\bAIIMS\b/i.test(src))found.push('NEET');
+  if(/\bJEE\b/i.test(src))found.push('JEE');
+  if(found.length)return found;
+  if(q.parent){const c=questions.find(x=>x.id===q.parent);if(c&&c!==q){const e=examsOf(c);if(e.length)return e;}}
+  return ['JEE'];
+ }
  const coreOf=f=>f.items.find(x=>!x.variant)||f.items[0];
  const familyOf=q=>families.find(f=>f.n===q.family);
- const levelOfSet=f=>{const l=coreOf(f).level;return LEVELS.includes(l)?l:null;};
+ const levelOfSet=f=>{const l=coreOf(f).level??f.level;return LEVELS.includes(l)?l:null;};
  // The set's own reference type, for classification tooling (qa/levels/*):
  // the core's type, as MIGRATE.md §1.2 defines it. Unchanged by the filter
  // fix below, which is a browser-only concern.
@@ -1835,17 +1853,28 @@ const QF=(()=>{
  // under the PYQ chip -- the set is still shown whole, just matched by any
  // member's type rather than the core's alone.
  const typesInSet=f=>new Set(f.items.map(typeOf).filter(Boolean));
+ // Exam filter is active only when exactly one chip is chosen -- both or
+ // neither means no restriction, since a set that's both JEE and NEET (or
+ // whose exam nobody has picked) should never be hidden either way.
+ const examOn=()=>state.exam.length===1;
+ const examOk=q=>!examOn()||examsOf(q).includes(state.exam[0]);
+ const examsInSet=f=>new Set(f.items.flatMap(examsOf));
  // Items of a set that satisfy the active Type filter. Level narrows which
  // SETS appear (via matches, below), never which items inside one -- a
  // practice has no level of its own, it inherits the core's -- so with no
  // Type filter every item qualifies. With one, only the matching items do:
  // a PYQ filed as a practice under an institute core must surface alone,
  // not drag its whole family's other practices along.
- const visibleItems=f=>state.type.length?f.items.filter(it=>state.type.includes(typeOf(it))):f.items;
- const active=()=>state.level.length>0||state.type.length>0;
+ const visibleItems=f=>{
+  let items=state.type.length?f.items.filter(it=>state.type.includes(typeOf(it))):f.items;
+  if(examOn())items=items.filter(examOk);
+  return items;
+ };
+ const active=()=>state.level.length>0||state.type.length>0||examOn();
  function matches(f){
   if(state.level.length&&!state.level.includes(levelOfSet(f)))return false;
   if(state.type.length){const present=typesInSet(f);if(!state.type.some(t=>present.has(t)))return false;}
+  if(examOn()&&!examsInSet(f).has(state.exam[0]))return false;
   return true;
  }
  function build(){
@@ -1854,6 +1883,7 @@ const QF=(()=>{
   questions.forEach((q,i)=>{
    if(!ok.has(q.family))return;
    if(state.type.length&&!state.type.includes(typeOf(q)))return;
+   if(examOn()&&!examOk(q))return;
    indices.push(i);visible.add(q);
   });
   cache={ok,indices,visible,pos:new Map(indices.map((i,k)=>[i,k]))};
@@ -1863,7 +1893,7 @@ const QF=(()=>{
  function init(storageKey,changed){
   key=storageKey;if(changed)onChange=changed;
   try{const saved=JSON.parse(localStorage.getItem(key)||'{}');
-   state={level:(saved.level||[]).filter(l=>LEVELS.includes(l)),type:(saved.type||[]).filter(t=>t in TYPE_LABEL)};}catch{}
+   state={level:(saved.level||[]).filter(l=>LEVELS.includes(l)),type:(saved.type||[]).filter(t=>t in TYPE_LABEL),exam:(saved.exam||[]).filter(e=>EXAM_KEYS.includes(e))};}catch{}
   cache=null;
  }
  function toggle(dim,value){
@@ -1871,10 +1901,10 @@ const QF=(()=>{
   i<0?list.push(value):list.splice(i,1);
   cache=null;persist();onChange();
  }
- function clear(){state={level:[],type:[]};cache=null;persist();onChange();}
+ function clear(){state={level:[],type:[],exam:[]};cache=null;persist();onChange();}
 
  return {
-  LEVELS,TYPES,typeOf,levelOfSet,typeOfSet,coreOf,visibleItems,active,
+  LEVELS,TYPES,EXAMS,typeOf,examsOf,levelOfSet,typeOfSet,coreOf,visibleItems,active,
   // Sets and questions that survive the filter, preserving the caller's order.
   // fams keeps a set (row) if any item matches; qs keeps only the items that
   // themselves match -- a set is a row in the index, but Prev/Next and the
@@ -1904,6 +1934,7 @@ const QF=(()=>{
    const chip=(dim,v,label,title,disabled)=>`<button class="qf-chip ${on(dim,v)?'on':''}" aria-pressed="${on(dim,v)}" title="${title}" ${disabled?'disabled':''} onclick="QF.toggle('${dim}',${typeof v==='number'?v:`'${v}'`})">${label}</button>`;
    const sets=active()?view().ok.size:families.length;
    return `<div class="qf-bar ${active()?'qf-on':''}" role="group" aria-label="Filter question sets">`
+    +`<div class="qf-row"><span class="qf-dim">Exam</span>${EXAMS.map(([e,label])=>chip('exam',e,label,label)).join('')}</div>`
     +`<div class="qf-row"><span class="qf-dim">Level</span>${LEVELS.map(l=>chip('level',l,'L'+l,levelled?LEVEL_TITLE[l]:'Levels not yet assigned for this chapter',!levelled&&!on('level',l))).join('')}</div>`
     +`<div class="qf-row"><span class="qf-dim">Type</span>${TYPES.map(([t,label])=>chip('type',t,label,label)).join('')}</div>`
     +(active()?`<div class="qf-row qf-status"><span>${sets?`${sets} of ${families.length} sets`:'No sets match'}</span><button class="qf-clear" onclick="QF.clear()">Clear</button></div>`:'')
@@ -1917,7 +1948,11 @@ const QF=(()=>{
   tags(f){
    const l=levelOfSet(f),present=new Set(visibleItems(f).map(typeOf).filter(Boolean));
    const t=TYPES.map(([k])=>k).filter(k=>present.has(k)).map(k=>TYPE_LABEL[k]).join('/');
-   const text=[l?'L'+l:'',t].filter(Boolean).join(' · ');
+   // JEE-only rows render exactly as before this filter existed -- NEET is only
+   // ever an addition to the tag, never a replacement for the JEE label.
+   const examsPresent=new Set(visibleItems(f).flatMap(examsOf));
+   const e=examsPresent.has('NEET')?(examsPresent.has('JEE')?'JEE/NEET':'NEET'):'';
+   const text=[l?'L'+l:'',t,e].filter(Boolean).join(' · ');
    return text?`<span class="qf-tag">${text}</span>`:'';
   }
  };
