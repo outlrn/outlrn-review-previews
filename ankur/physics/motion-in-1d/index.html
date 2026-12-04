@@ -634,6 +634,126 @@ function pyqNumericalPractice(spec){
  return q;
 }
 
+/* Verified-PYQ constructor for NEET/AIPMT (questions.examside.com's medical-exam
+   archive), mirroring pyq()/buildPyqItem() field-for-field. Same discipline —
+   verbatim wording, independently blind-solved before reconciling with
+   ExamSide's marked answer — but the exam board is recorded as NEET/AIPMT, never
+   JEE Main, per this bank's own AGENTS.md rule that an institute paper is never
+   labelled a verified PYQ and the reverse holds too: a NEET-sourced item is never
+   stamped JEE Main, nor vice versa. `examBoard:'NEET/AIPMT'` and the
+   `ExamSide NEET/AIPMT PYQ` phrasing matches the convention already established
+   by this repo's other chapters that carry both a JEE and a NEET ExamSide batch
+   (e.g. physics/capacitor, physics/magnetism-and-matter). Families 258 onward
+   (the first true gap after the existing bank's maximum family number, 257) are
+   a fourth source: 50 verified NEET/AIPMT PYQs (AIPMT 1988 through NEET 2026),
+   hand-classified from a 66-item questions.examside.com NEET Motion in a
+   Straight Line scrape. Of the 66, 50 were authored here; 16 were held —
+   6 confirmed verbatim/near-verbatim duplicates of questions already in this
+   bank's INST-M1D-MCQ/TESTA or JEE-PYQ families (M1D-144-P/-B, M1D-163's "x =
+   40+12t-t³"/"x = 8+12t-t³" corePractice pair, M1D-174's 135 m corePractice, and
+   M1D-182's "t = √x+3" corePractice), 2 internal concept-level near-duplicates
+   (same derivation/numbers as another item authored in this same batch, kept
+   out per this bank's standing "concept-level duplicates" caution even though
+   their printed options differ), 4 genuinely figure-dependent items (the answer
+   options are themselves candidate v-t/x-t/shape graphs this bank has no
+   confident, independently-reconstructed image for) and 2 with option text this
+   pass could not independently and confidently reconstruct (ambiguous OCR
+   artefacts on the scraped page) — all with accurate sourceItems entries in this
+   batch's qa/submissions manifest rather than silently dropped. */
+function buildNeetPyqItem(spec,n){
+ return {
+  id:`M1D-${String(n).padStart(2,'0')}-P`,family:n,variant:0,
+  title:spec.title,skill:spec.skill,difficulty:spec.difficulty,time:spec.time,
+  type:'mcq',multi:Boolean(spec.multi),question:spec.question,options:spec.options,
+  correct:spec.correct,answer:spec.answer,unit:'',
+  short:spec.short,brief:spec.brief,
+  diagram:spec.diagram||null,p:spec.p||null,noDiagramReason:spec.noDiagramReason||null,
+  source:spec.url,
+  provenance:'NEET/AIPMT PYQ, verified exam-board question (ExamSide-sourced), independently solved',
+  display:{origin:`NEET/AIPMT · ${spec.examLabel}`,kind:'Core · verified PYQ',url:spec.url},
+  sourceRef:{
+   examBoard:'NEET/AIPMT',examLabel:spec.examLabel,url:spec.url,
+   printedOptionKey:spec.printedOptionKey,
+   verifiedOptionKey:spec.multi?spec.correct.map(i=>'ABCD'[i]).join(''):'ABCD'[spec.correct],
+   wording:'Verbatim from the ExamSide question page; options preserved in printed order.',
+   independentAnswer:spec.independentAnswer,
+   agreesWithPrintedKey:spec.agreesWithPrintedKey!==false,
+   verificationNotes:spec.verificationNotes,
+   verificationStatus:'Source captured and independently solved (blind, then reconciled with ExamSide\'s marked answer); faculty approval pending'
+  },
+  link:{role:'core'}
+ };
+}
+function neetPyq(spec){
+ const n=spec.family;
+ const q=buildNeetPyqItem(spec,n);
+ families.push({n,title:spec.title,skill:spec.skill,difficulty:spec.difficulty,time:spec.time,items:[q]});
+ questions.push(q);
+ return q;
+}
+function neetPyqPractice(spec){
+ const parent=families.find(f=>f.n===spec.parentFamily);
+ if(!parent)throw Error(`Unknown parent family: ${spec.parentFamily}`);
+ const variant=parent.items.length;
+ const q=buildNeetPyqItem(spec,spec.parentFamily);
+ q.id=`M1D-${String(spec.parentFamily).padStart(2,'0')}-${practiceLabel(variant)}`;
+ q.variant=variant;
+ q.display={...q.display,kind:'Practice · verified PYQ'};
+ q.link={parent:parent.items[0].id,type:spec.link.type,sharedSkill:spec.skill,unknown:spec.title,purpose:spec.link.purpose,addedPrerequisites:spec.link.addedPrerequisites};
+ parent.items.push(q);
+ questions.push(q);
+ return q;
+}
+
+/* NEET/AIPMT mirror of pyqNumerical()/buildPyqNumericalItem() for ExamSide's
+   Numerical-type (enter-a-value) items. Not exercised by this batch — every one
+   of the 66 scraped items turned out to be MCQ-type — but added so a later
+   NEET/AIPMT numerical item never has to invent a fifth constructor shape. */
+function buildNeetPyqNumericalItem(spec,n){
+ return {
+  id:`M1D-${String(n).padStart(2,'0')}-P`,family:n,variant:0,
+  title:spec.title,skill:spec.skill,difficulty:spec.difficulty,time:spec.time,
+  type:'numerical',multi:false,question:spec.question,options:null,
+  correct:null,answer:spec.answer,unit:spec.unit||'',
+  short:spec.short,brief:spec.brief,
+  diagram:spec.diagram||null,p:spec.p||null,noDiagramReason:spec.noDiagramReason||null,
+  source:spec.url,
+  provenance:'NEET/AIPMT PYQ, verified exam-board question (ExamSide-sourced), independently solved',
+  display:{origin:`NEET/AIPMT · ${spec.examLabel}`,kind:'Core · verified PYQ',url:spec.url},
+  sourceRef:{
+   examBoard:'NEET/AIPMT',examLabel:spec.examLabel,url:spec.url,
+   printedOptionKey:null,
+   verifiedOptionKey:null,
+   wording:'Verbatim from the ExamSide question page (formulas cross-checked from a rendered screenshot).',
+   independentAnswer:spec.independentAnswer,
+   agreesWithPrintedKey:spec.agreesWithPrintedKey!==false,
+   verificationNotes:spec.verificationNotes,
+   verificationStatus:'Source captured and independently solved (blind, then reconciled with ExamSide\'s marked answer); faculty approval pending'
+  },
+  link:{role:'core'}
+ };
+}
+function neetPyqNumerical(spec){
+ const n=spec.family;
+ const q=buildNeetPyqNumericalItem(spec,n);
+ families.push({n,title:spec.title,skill:spec.skill,difficulty:spec.difficulty,time:spec.time,items:[q]});
+ questions.push(q);
+ return q;
+}
+function neetPyqNumericalPractice(spec){
+ const parent=families.find(f=>f.n===spec.parentFamily);
+ if(!parent)throw Error(`Unknown parent family: ${spec.parentFamily}`);
+ const variant=parent.items.length;
+ const q=buildNeetPyqNumericalItem(spec,spec.parentFamily);
+ q.id=`M1D-${String(spec.parentFamily).padStart(2,'0')}-${practiceLabel(variant)}`;
+ q.variant=variant;
+ q.display={...q.display,kind:'Practice · verified PYQ'};
+ q.link={parent:parent.items[0].id,type:spec.link.type,sharedSkill:spec.skill,unknown:spec.title,purpose:spec.link.purpose,addedPrerequisites:spec.link.addedPrerequisites};
+ parent.items.push(q);
+ questions.push(q);
+ return q;
+}
+
 /* AI-authored practice constructor, added for the family thin-out pass
    (physics-motion-in-1d-pilot-04): every prior practice item in this bank is
    real, sourced content (institute sheet or verified PYQ) per the comment on
@@ -5474,6 +5594,1138 @@ aiNumericalPractice({
  independentAnswer:'a_P=kt² integrates twice (with zero initial velocity/position contributions folded into constants) to x_P = (k/12)t⁴ + (lower-order terms from integration constants), a quartic in t; x_Q is quadratic. D(t)=x_P−x_Q is therefore at most quartic, hence at most 4 real roots; a construction achieving 4 (e.g. D(t)=t(t−1)(t−2)(t−3), a quartic with exactly the 4 real roots t=0,1,2,3) shows the bound is attained.',
  verificationNotes:'Cross-checked two ways in Node: (1) the degree-counting argument above; (2) evaluated the explicit example D(t)=t(t−1)(t−2)(t−3) at t=0,1,2,3 and confirmed it equals 0 at all four (and is nonzero elsewhere, e.g. at t=0.5 it is −1.40625), confirming exactly 4 real roots are simultaneously achievable — one more than the parent\'s cubic case, consistent with x_P now being one degree higher.'
 });
+
+/* Families 258 onward: NEET/AIPMT ExamSide batch (see neetPyq's own header
+   comment above, next to buildNeetPyqItem, for the full source/classification
+   note). 50 of 66 scraped items authored; 16 held (6 existing-bank duplicates,
+   2 internal concept-level near-duplicates, 4 figure-dependent, 2 with option
+   text not independently confirmable) — see qa/submissions manifest. */
+neetPyq({family:258,
+ title:'Meeting time of a dropped ball and a later thrown ball',
+ skill:'Equal-distance condition for two bodies released at different times under gravity',
+ difficulty:'Medium',time:150,multi:false,
+ question:'A ball is dropped from a high-rise platform at t = 0 starting from rest. After 6 seconds, another ball is thrown downwards from the same platform with a speed v. The two balls meet at t = 18 s. What is the value of v? (Take g = 10 m/s²)',
+ options:['75 m/s','55 m/s','40 m/s','60 m/s'],
+ correct:0,
+ answer:'Ball 1 falls for 18 s; ball 2 falls for 12 s and must cover the same distance, giving v = 75 m/s.',
+ short:'Distance by ball 1 in 18 s = ½(10)(18²) = 1620 m. Ball 2 falls for 12 s: 1620 = 12v + ½(10)(12²) = 12v + 720 ⇒ v = 75 m/s.',
+ brief:[
+  ['Ball 1 (dropped at t=0) falls for the full 18 s before meeting.','distance₁ = ½g(18)² = 1620 m'],
+  ['Ball 2 (thrown at t=6s) has fallen for only 12 s when they meet, and must cover the same distance.','1620 = v(12) + ½g(12)² = 12v + 720'],
+  ['Solve for v.','12v = 900 ⇒ v = 75 m/s']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A same-point vertical-fall meeting problem stated entirely in numbers; fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2010 Prelims',
+ url:'https://questions.examside.com/past-years/medical/question/a-ball-is-dropped-from-a-high-rise-platform-at-t-0-startin-neet-physics-motion-in-a-straight-line-sojhki757zuhvzgk',
+ printedOptionKey:'A',
+ independentAnswer:'Taking downward positive, ball 1: x1(t)=½(10)t² for t≥0. Ball 2, released at t=6 with speed v: x2(t)=v(t−6)+½(10)(t−6)² for t≥6. At t=18: x1=½(10)(324)=1620. x2=v(12)+½(10)(144)=12v+720. Setting equal: 1620=12v+720 ⇒ v=900/12=75 m/s.',
+ verificationNotes:'Cross-checked by computing each ball\'s own fall distance at t=18: ball 1 has fallen 1620 m; ball 2, falling for 12 s at 75 m/s initial speed, covers 75×12+5×144=900+720=1620 m — identical, confirming the meeting condition independently of the algebra above.'
+});
+neetPyq({family:259,
+ title:'Height of a tower from a downward throw\'s impact speed',
+ skill:'v²=u²+2gh for a ball thrown downward',
+ difficulty:'Easy',time:90,multi:false,
+ question:'A ball is thrown vertically downward with a velocity of 20 m/s from the top of a tower. It hits the ground after some time with a velocity of 80 m/s. The height of the tower is: (g = 10 m/s²)',
+ options:['340 m','320 m','300 m','360 m'],
+ correct:2,
+ answer:'v²=u²+2gh ⇒ h=(80²−20²)/(2×10)=300 m.',
+ short:'h=(v²−u²)/(2g)=(6400−400)/20=300 m.',
+ brief:[
+  ['Apply v²=u²+2gh with u=20 m/s, v=80 m/s, g=10 m/s².','6400=400+20h'],
+  ['Solve for h.','h=6000/20=300 m']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single downward-throw height calculation fully conveyed by the worked steps.',
+ examLabel:'NEET 2020 Phase 1',
+ url:'https://questions.examside.com/past-years/medical/question/a-ball-is-thrown-vertically-downward-with-a-velocity-of-20-m-neet-physics-units-and-measurement-phs8uz8ofetoekpk',
+ printedOptionKey:'C',
+ independentAnswer:'v²=u²+2gh ⇒ h=(v²−u²)/(2g)=(80²−20²)/(2×10)=(6400−400)/20=300 m.',
+ verificationNotes:'Cross-checked using time: v=u+gt ⇒ t=(80−20)/10=6 s; h=ut+½gt²=20(6)+½(10)(36)=120+180=300 m — matches.'
+});
+neetPyq({family:260,
+ title:'Maximum height from the speed at half the maximum height',
+ skill:'v²=u²−2g(h/2) to relate speed at half-height to the maximum height',
+ difficulty:'Medium',time:120,multi:false,
+ question:'A ball is thrown vertically upward. It has a speed of 10 m/sec when it has reached one half of its maximum height. How high does the ball rise? (Take g = 10 m/s².)',
+ options:['10 m','5 m','15 m','20 m'],
+ correct:0,
+ answer:'u²=2gH (rise to the top) and v²=u²−2g(H/2)=gH gives H=v²/g=10 m.',
+ short:'Let H be the max height; u²=2gH. At height H/2: v²=u²−2g(H/2)=2gH−gH=gH ⇒ H=v²/g=100/10=10 m.',
+ brief:[
+  ['At the maximum height H, speed is zero: u²=2gH.','H=u²/(2g)'],
+  ['At height H/2, the given speed is v=10 m/s: v²=u²−2g(H/2)=gH.','H=v²/g=100/10=10 m']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single vertical-throw height relation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2005',
+ url:'https://questions.examside.com/past-years/medical/question/a-ball-is-thrown-vertically-upward-it-has-a-speed-of-10-ms-neet-physics-motion-in-a-straight-line-h8asfeh8yp7wjded',
+ printedOptionKey:'A',
+ independentAnswer:'Taking up as positive, at the top u²=2gH. At height H/2, v²=u²−2gH/2=2gH−gH=gH. Given v=10, H=100/10=10 m.',
+ verificationNotes:'Cross-checked by computing the launch speed directly: u=√(2gH)=√200≈14.14 m/s, and verifying v at H/2 via v²=u²−2g(H/2)=200−100=100 ⇒ v=10 m/s, matching the given value.'
+});
+neetPyq({family:261,
+ title:'Impact speed of a stone dropped from a known height',
+ skill:'v²=2gh for a body released from rest',
+ difficulty:'Easy',time:60,multi:false,
+ question:'A boy standing at the top of a tower of 20 m height drops a stone. Assuming g = 10 m/s², the velocity with which it hits the ground is',
+ options:['10.0 m/s','20.0 m/s','40.0 m/s','5.0 m/s'],
+ correct:1,
+ answer:'v=√(2gh)=√(2×10×20)=20 m/s.',
+ short:'v²=2gh=2(10)(20)=400 ⇒ v=20 m/s.',
+ brief:[
+  ['Apply v²=u²+2gh with u=0, g=10 m/s², h=20 m.','v²=400'],
+  ['Take the square root.','v=20 m/s']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single free-fall impact-speed calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2011 Prelims',
+ url:'https://questions.examside.com/past-years/medical/question/a-boy-standing-at-the-top-of-a-tower-of-20-m-height-drops-a-neet-physics-motion-in-a-straight-line-nw6qzgbcdirp6hyc',
+ printedOptionKey:'B',
+ independentAnswer:'u=0, v²=2gh=2(10)(20)=400 ⇒ v=20 m/s.',
+ verificationNotes:'Cross-checked using time of fall: t=√(2h/g)=√4=2 s; v=gt=10(2)=20 m/s — matches.'
+});
+neetPyq({family:262,
+ title:'Scooter speed needed to overtake a bus in a fixed time',
+ skill:'Relative velocity for a catch-up along a straight road',
+ difficulty:'Medium',time:120,multi:false,
+ question:'A bus is moving with a speed of 10 m/s on a straight road. A scooterist wishes to overtake the bus in 100 s. If the bus is at a distance of 1 km from the scooterist, with what speed should the scooterist chase the bus?',
+ options:['40 m/s','25 m/s','10 m/s','20 m/s'],
+ correct:3,
+ answer:'The scooterist must close the 1 km gap in 100 s relative to the bus: (v_s−10)(100)=1000 ⇒ v_s=20 m/s.',
+ short:'Relative speed needed = 1000 m/100 s = 10 m/s. Scooter speed = bus speed + relative speed = 10+10=20 m/s.',
+ brief:[
+  ['The scooterist must close the 1000 m gap in 100 s relative to the bus.','relative speed = 1000/100 = 10 m/s'],
+  ['Scooter speed = bus speed + relative speed.','v_s=10+10=20 m/s']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single catch-up relative-velocity calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2009',
+ url:'https://questions.examside.com/past-years/medical/question/a-bus-is-moving-with-a-speed-of-10-ms-1-on-a-straight-ro-neet-physics-motion-in-a-straight-line-6ygmpmrllbv3oaa0',
+ printedOptionKey:'D',
+ independentAnswer:'Let v_s be the scooter speed. Relative to the bus, the scooterist closes the gap at (v_s−10) m/s, and must cover 1000 m in 100 s: (v_s−10)(100)=1000 ⇒ v_s−10=10 ⇒ v_s=20 m/s.',
+ verificationNotes:'Cross-checked by computing absolute distances: in 100 s the scooter (at 20 m/s) covers 2000 m while the bus (at 10 m/s) covers 1000 m, starting 1000 m ahead — so the bus is at 1000+1000=2000 m, exactly where the scooter arrives.'
+});
+neetPyq({family:263,
+ title:'Average speed for a round trip at two different speeds',
+ skill:'Average speed as total distance over total time for two equal one-way legs',
+ difficulty:'Medium',time:120,multi:false,
+ question:'A car moves from X to Y with a uniform speed v<sub>u</sub> and returns to X with a uniform speed v<sub>d</sub>. The average speed for this round trip is',
+ options:[
+  '√(v<sub>u</sub>v<sub>d</sub>)',
+  '<span class="fraction"><span>v<sub>d</sub>v<sub>u</sub></span><span>v<sub>d</sub>+v<sub>u</sub></span></span>',
+  '<span class="fraction"><span>v<sub>u</sub>+v<sub>d</sub></span><span>2</span></span>',
+  '<span class="fraction"><span>2v<sub>d</sub>v<sub>u</sub></span><span>v<sub>d</sub>+v<sub>u</sub></span></span>'
+ ],
+ correct:3,
+ answer:'With each leg a distance d: t₁=d/v_u, t₂=d/v_d. Average speed=2d/(t₁+t₂)=2v_uv_d/(v_u+v_d).',
+ short:'Let each leg be distance d. Time=d/v_u+d/v_d. Average speed=2d/(d/v_u+d/v_d)=2v_uv_d/(v_u+v_d).',
+ brief:[
+  ['Let each one-way leg be distance d; find the time for each leg.','t₁=d/v_u, t₂=d/v_d'],
+  ['Average speed = total distance/total time.','2d/(d/v_u+d/v_d) = 2v_uv_d/(v_u+v_d)']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single round-trip average-speed derivation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2007',
+ url:'https://questions.examside.com/past-years/medical/question/a-car-moves-from-x-to-y-with-a-uniform-speed-vu-and-returns-neet-physics-motion-in-a-straight-line-waqjllyx9so9zayv',
+ printedOptionKey:'D',
+ independentAnswer:'Let each one-way leg be distance d (total 2d). t₁=d/v_u, t₂=d/v_d. Average speed=2d/(t₁+t₂)=2d/(d/v_u+d/v_d)=2v_uv_d/(v_u+v_d), the harmonic mean of v_u and v_d.',
+ verificationNotes:'Cross-checked with v_u=v_d=v: formula gives 2v·v/(2v)=v, as it must for equal speeds. Also checked with v_u=30,v_d=60,d=60: t₁=2,t₂=1, total distance 120, total time 3, average speed 40 — matches 2(30)(60)/90=40.'
+});
+neetPyq({family:264,
+ title:'Average velocity and average speed for one lap of a circular track',
+ skill:'Average velocity is net displacement over time; average speed is total path length over time',
+ difficulty:'Easy',time:90,multi:false,
+ question:'A car runs at a constant speed on a circular track of radius 100 m, taking 62.8 seconds for every circular lap. The average velocity and average speed for each circular lap respectively is',
+ options:['10 m/s, 0','0, 0','0, 10 m/s','10 m/s, 10 m/s.'],
+ correct:2,
+ answer:'Net displacement after one full lap is zero (average velocity = 0); distance covered is the circumference, 2π(100)=628 m, giving average speed 628/62.8=10 m/s.',
+ short:'Circumference=2π(100)≈628 m. Average speed=628/62.8=10 m/s. Average velocity=0 (start and end point coincide).',
+ brief:[
+  ['One full lap returns the car to its starting point.','net displacement = 0 ⇒ average velocity = 0'],
+  ['Distance travelled = circumference = 2π(100) ≈ 628 m.','average speed = 628/62.8 = 10 m/s']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single circular-track average-speed/velocity calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2006',
+ url:'https://questions.examside.com/past-years/medical/question/a-car-runs-at-a-constant-speed-on-a-circular-track-of-radius-neet-physics-motion-in-a-straight-line-u7k47h3ajvhyvqfh',
+ printedOptionKey:'C',
+ independentAnswer:'Circumference=2πr=2π(100)=628 m (using π≈3.14). Average speed=distance/time=628/62.8=10 m/s. Average velocity=displacement/time=0/62.8=0, since the car returns to its starting point after one lap.',
+ verificationNotes:'Cross-checked using π≈3.14159: 2π(100)=628.3 m, average speed 628.3/62.8≈10.005 m/s ≈ 10 m/s — matches to the precision the question intends.'
+});
+neetPyq({family:265,
+ title:'Minimum throw speed for more than two balls aloft at once',
+ skill:'Time of flight exceeding the throw interval for several bodies in the air together',
+ difficulty:'Medium',time:120,multi:false,
+ question:'A man throws balls with the same speed vertically upwards one after the other at an interval of 2 seconds. What should be the speed of the throw so that more than two balls are in the sky at any time? (Given g = 9.8 m/s²)',
+ options:['more than 19.6 m/s','at least 9.8 m/s','any speed less than 19.6 m/s','only with speed 19.6 m/s.'],
+ correct:0,
+ answer:'More than two balls aloft together needs the time of flight T to exceed 4 s (two full 2 s intervals), i.e. 2u/g>4 ⇒ u>19.6 m/s.',
+ short:'Time of flight T=2u/g. For more than two balls in the air, a ball must still be aloft 4 s (two intervals) after being thrown, requiring T>4 s ⇒ u>4g/2=19.6 m/s.',
+ brief:[
+  ['For more than two balls aloft at once, a ball thrown must still be in flight 4 s later (two throw-intervals on).','time of flight T>4 s'],
+  ['T=2u/g, so solve 2u/g>4.','u>19.6 m/s']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single throw-interval timing inequality fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2003',
+ url:'https://questions.examside.com/past-years/medical/question/a-man-throws-balls-with-the-same-speed-vertically-upwards-on-neet-physics-motion-in-a-straight-line-bmvvc8dobhzwajpd',
+ printedOptionKey:'A',
+ independentAnswer:'Time of flight for a vertical throw: T=2u/g. With balls released every 2 s, "more than two" balls are aloft at an instant only if a ball thrown 4 s earlier (two intervals back) has not yet landed, i.e. T>4 s ⇒ 2u/g>4 ⇒ u>2g=19.6 m/s.',
+ verificationNotes:'Cross-checked with u=19.6 m/s exactly: T=2(19.6)/9.8=4 s, so a ball lands exactly when the third is thrown — only two balls are aloft at any instant, confirming the inequality must be strict (u>19.6, not u≥19.6).'
+});
+neetPyq({family:266,
+ title:'Average speed over two equal-distance legs at different speeds',
+ skill:'Average speed as total distance over total time for two equal-distance legs',
+ difficulty:'Medium',time:120,multi:false,
+ question:'A particle covers half of its total distance with speed v<sub>1</sub> and the rest half distance with speed v<sub>2</sub>. Its average speed during the complete journey is',
+ options:[
+  '<span class="fraction"><span>v<sub>1</sub>+v<sub>2</sub></span><span>2</span></span>',
+  '<span class="fraction"><span>v<sub>1</sub>v<sub>2</sub></span><span>v<sub>1</sub>+v<sub>2</sub></span></span>',
+  '<span class="fraction"><span>2v<sub>1</sub>v<sub>2</sub></span><span>v<sub>1</sub>+v<sub>2</sub></span></span>',
+  '<span class="fraction"><span>v<sub>1</sub>²v<sub>2</sub>²</span><span>v<sub>1</sub>²+v<sub>2</sub>²</span></span>'
+ ],
+ correct:2,
+ answer:'With each half-distance S: t₁=S/v₁, t₂=S/v₂. Average speed = 2S/(t₁+t₂) = 2v₁v₂/(v₁+v₂).',
+ short:'Let each half be distance S. Time = S/v₁ + S/v₂. Average speed = 2S/(S/v₁+S/v₂) = 2v₁v₂/(v₁+v₂).',
+ brief:[
+  ['Let each half of the journey be distance S; find the time for each half.','t₁=S/v₁, t₂=S/v₂'],
+  ['Average speed = total distance/total time.','2S/(S/v₁+S/v₂) = 2v₁v₂/(v₁+v₂)']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single two-leg average-speed derivation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2011 Mains',
+ url:'https://questions.examside.com/past-years/medical/question/a-particle-covers-half-of-its-total-distance-with-speed-v1-a-neet-physics-motion-in-a-straight-line-olzqp7xyhmqdizu2',
+ printedOptionKey:'C',
+ independentAnswer:'Let each half-distance be S (total 2S). t₁=S/v₁, t₂=S/v₂. Average speed=2S/(t₁+t₂)=2S/(S/v₁+S/v₂)=2v₁v₂/(v₁+v₂), the harmonic mean of v₁ and v₂.',
+ verificationNotes:'Cross-checked with v₁=v₂=v: formula gives 2v·v/(2v)=v. Also checked with v₁=10,v₂=40,S=40: t₁=4,t₂=1, total distance 80, total time 5, average speed 16 — matches 2(10)(40)/50=16.'
+});
+
+neetPyq({family:267,
+ title:'Velocity from a linearly decaying acceleration, integrated to the instant acceleration vanishes',
+ skill:'Integrating a time-dependent acceleration to get velocity',
+ difficulty:'Medium',time:150,multi:false,
+ question:'A particle moving along x-axis has acceleration f, at time t, given by f = f<sub>0</sub>(1 − t/T), where f<sub>0</sub> and T are constants. The particle at t = 0 has zero velocity. In the time interval between t = 0 and the instant when f = 0, the particle\'s velocity (v<sub>x</sub>) is',
+ options:[
+  '<span class="fraction"><span>1</span><span>2</span></span>f<sub>0</sub>T²',
+  'f<sub>0</sub>T²',
+  '<span class="fraction"><span>1</span><span>2</span></span>f<sub>0</sub>T',
+  'f<sub>0</sub>T'
+ ],
+ correct:2,
+ answer:'f=0 at t=T. v=∫₀ᵀ f₀(1−t/T)dt = f₀[T−T/2] = ½f₀T.',
+ short:'f=0 when t=T. v=∫₀ᵀ f dt = f₀(T−T²/2T) = f₀T/2.',
+ brief:[
+  ['Find when the acceleration reaches zero.','f=f₀(1−t/T)=0 ⇒ t=T'],
+  ['Integrate acceleration from 0 to T to get the velocity gained (starting from rest).','v=∫₀ᵀf₀(1−t/T)dt = f₀[t−t²/2T]₀ᵀ = f₀(T−T/2) = ½f₀T']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single integration of a linearly decaying acceleration fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2007',
+ url:'https://questions.examside.com/past-years/medical/question/a-particle-moving-along-x-axis-has-acceleration-f-at-time-t-neet-physics-motion-in-a-straight-line-wpgs8oznn71zfbbv',
+ printedOptionKey:'C',
+ independentAnswer:'f(t)=f₀(1−t/T) reaches 0 at t=T. v(T)=v(0)+∫₀ᵀ f dt = 0+f₀∫₀ᵀ(1−t/T)dt = f₀[t−t²/(2T)]₀ᵀ = f₀(T−T/2)=½f₀T.',
+ verificationNotes:'Cross-checked by recognising f(t) is a straight line from f₀ at t=0 to 0 at t=T, so the area under it (= v, since v(0)=0) is the triangle\'s area ½·T·f₀ — matches without needing the explicit integral.'
+});
+neetPyq({family:268,
+ title:'Distance ratio for two timed intervals from rest under constant acceleration',
+ skill:'Distance from rest scales with the square of elapsed time',
+ difficulty:'Easy',time:90,multi:false,
+ question:'A particle starts its motion from rest under the action of a constant force. If the distance covered in first 10 seconds is S<sub>1</sub> and that covered in the first 20 seconds is S<sub>2</sub>, then',
+ options:['S<sub>2</sub> = 3S<sub>1</sub>','S<sub>2</sub> = 4S<sub>1</sub>','S<sub>2</sub> = S<sub>1</sub>','S<sub>2</sub> = 2S<sub>1</sub>'],
+ correct:1,
+ answer:'From rest, distance ∝ t². S₂/S₁=(20/10)²=4, so S₂=4S₁.',
+ short:'S₁=½a(10)², S₂=½a(20)². Ratio S₂/S₁=(20/10)²=4.',
+ brief:[
+  ['From rest, distance is proportional to the square of elapsed time.','S=½at²'],
+  ['Take the ratio for t=20 s and t=10 s.','S₂/S₁=(20/10)²=4 ⇒ S₂=4S₁']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single from-rest distance-ratio calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2009',
+ url:'https://questions.examside.com/past-years/medical/question/a-particle-starts-its-motion-from-rest-under-the-action-of-a-neet-physics-motion-in-a-straight-line-9mrginzgxlfpr8aq',
+ printedOptionKey:'B',
+ independentAnswer:'u=0 ⇒ S=½at². S₁=½a(100), S₂=½a(400). S₂/S₁=400/100=4 ⇒ S₂=4S₁.',
+ verificationNotes:'Cross-checked by noting the distance in the second 10 s interval (t=10 to 20) is S₂−S₁=3S₁, consistent with the standard 1:3 split of distance between the first and second equal timed interval from rest.'
+});
+neetPyq({family:269,
+ title:'Velocity at the top of a window from its crossing time',
+ skill:'s=vt+½gt² for the speed entering a timed interval of a free fall',
+ difficulty:'Medium',time:150,multi:false,
+ question:'A person sitting in the ground floor of a building notices through the window, of height 1.5 m, a ball dropped from the roof of the building crosses the window in 0.1 s. What is the velocity of the ball when it is at the topmost point of the window? (g = 10 m/s²)',
+ options:['20 m/s','15.5 m/s','14.5 m/s','4.5 m/s'],
+ correct:2,
+ answer:'1.5 = v(0.1) + ½(10)(0.1)² ⇒ 1.5 = 0.1v + 0.05 ⇒ v = 14.5 m/s.',
+ short:'s=vt+½gt²: 1.5=0.1v+0.05 ⇒ v=1.45/0.1=14.5 m/s.',
+ brief:[
+  ['Apply s=vt+½gt² over the window-crossing interval.','1.5 = v(0.1) + ½(10)(0.1)²'],
+  ['Solve for v.','1.5=0.1v+0.05 ⇒ v=14.5 m/s']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single timed free-fall crossing calculation fully conveyed by the worked steps.',
+ examLabel:'NEET 2020 Phase 2',
+ url:'https://questions.examside.com/past-years/medical/question/a-person-sitting-in-the-ground-floor-of-a-building-notices-t-neet-physics-units-and-measurement-1x33pgpioaunjis4',
+ printedOptionKey:'C',
+ independentAnswer:'Let v be the speed at the window\'s top. The 1.5 m window is crossed in 0.1 s: 1.5=v(0.1)+½(10)(0.1)²=0.1v+0.05 ⇒ 0.1v=1.45 ⇒ v=14.5 m/s.',
+ verificationNotes:'Cross-checked by computing the speed at the window\'s bottom: v_bottom=v+gt=14.5+10(0.1)=15.5 m/s, and the average speed (14.5+15.5)/2=15 m/s times 0.1 s gives 1.5 m — matches the window height exactly.'
+});
+neetPyq({family:270,
+ title:'Ratio of distances in successive seconds on a frictionless incline',
+ skill:'Distance in the nth second of uniformly accelerated motion from rest',
+ difficulty:'Medium',time:120,multi:false,
+ question:'A small block slides down on a smooth inclined plane, starting from rest at time t = 0. Let S<sub>n</sub> be the distance travelled by the block in the interval t = n − 1 to t = n. Then the ratio S<sub>n</sub>/S<sub>n+1</sub> is:',
+ options:[
+  '<span class="fraction"><span>2n</span><span>2n−1</span></span>',
+  '<span class="fraction"><span>2n−1</span><span>2n</span></span>',
+  '<span class="fraction"><span>2n−1</span><span>2n+1</span></span>',
+  '<span class="fraction"><span>2n+1</span><span>2n−1</span></span>'
+ ],
+ correct:2,
+ answer:'Distance in the nth second from rest ∝ (2n−1), so S_n/S_(n+1)=(2n−1)/(2(n+1)−1)=(2n−1)/(2n+1).',
+ short:'S_n=½a(2n−1) (standard nth-second-from-rest formula). S_(n+1)=½a(2n+1). Ratio=(2n−1)/(2n+1).',
+ brief:[
+  ['Distance in the nth second from rest is S_n=(a/2)(2n−1).','S_(n+1)=(a/2)(2(n+1)−1)=(a/2)(2n+1)'],
+  ['Take the ratio.','S_n/S_(n+1)=(2n−1)/(2n+1)']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single nth-second distance-ratio derivation fully conveyed by the worked steps.',
+ examLabel:'NEET 2021',
+ url:'https://questions.examside.com/past-years/medical/question/a-small-block-slides-down-on-a-smooth-inclined-plane-starti-neet-physics-units-and-measurement-zgni11oxqymwxejl',
+ printedOptionKey:'C',
+ independentAnswer:'From rest with constant acceleration a, the distance in the kth second is S_k=(a/2)(2k−1). So S_n=(a/2)(2n−1) and S_(n+1)=(a/2)(2n+1). The ratio is S_n/S_(n+1)=(2n−1)/(2n+1), independent of a.',
+ verificationNotes:'Cross-checked numerically with n=1 (a=10): S_1=5, S_2=15, ratio=1/3, and (2(1)−1)/(2(1)+1)=1/3 — matches.'
+});
+neetPyq({family:271,
+ title:'Ratio of fall distances in three consecutive equal time intervals',
+ skill:'Distance-in-the-nth-interval scaling for free fall from rest',
+ difficulty:'Medium',time:120,multi:false,
+ question:'A stone falls freely under gravity. It covers distances h<sub>1</sub>, h<sub>2</sub> and h<sub>3</sub> in the first 5 seconds, the next 5 seconds and the next 5 seconds respectively. The relation between h<sub>1</sub>, h<sub>2</sub> and h<sub>3</sub> is',
+ options:[
+  'h<sub>2</sub> = 3h<sub>1</sub> and h<sub>3</sub> = 3h<sub>2</sub>',
+  'h<sub>1</sub> = h<sub>2</sub> = h<sub>3</sub>',
+  'h<sub>1</sub> = 2h<sub>2</sub> = 3h<sub>3</sub>',
+  'h<sub>1</sub> = <span class="fraction"><span>h<sub>2</sub></span><span>3</span></span> = <span class="fraction"><span>h<sub>3</sub></span><span>5</span></span>'
+ ],
+ correct:3,
+ answer:'Using h=½gt²: h₁=125 m, h₁+h₂=500 ⇒ h₂=375 m, h₁+h₂+h₃=1125 ⇒ h₃=625 m. So h₂=3h₁ and h₃=5h₁, i.e. h₁=h₂/3=h₃/5.',
+ short:'h after 5,10,15s: 125,500,1125 m (using g=10). So h₁=125, h₂=375, h₃=625, giving h₁:h₂:h₃=1:3:5, i.e. h₁=h₂/3=h₃/5.',
+ brief:[
+  ['Find total fall distance at t=5,10,15 s using h=½gt².','125, 500, 1125 m'],
+  ['Subtract successive totals for each interval\'s own distance.','h₁=125, h₂=500−125=375, h₃=1125−500=625'],
+  ['Compare as a ratio.','h₁:h₂:h₃=1:3:5 ⇒ h₁=h₂/3=h₃/5']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single free-fall interval-distance comparison fully conveyed by the worked steps.',
+ examLabel:'NEET 2013',
+ url:'https://questions.examside.com/past-years/medical/question/a-stone-falls-freely-under-gravity-it-covers-distances-h1-neet-physics-motion-in-a-straight-line-jitfnmvg09enj9ub',
+ printedOptionKey:'D',
+ independentAnswer:'h(t)=½gt² with g=10: h(5)=125, h(10)=500, h(15)=1125. h₁=125, h₂=500−125=375=3h₁, h₃=1125−500=625=5h₁. So h₁:h₂:h₃=1:3:5, matching h₁=h₂/3=h₃/5.',
+ verificationNotes:'Cross-checked using the standard odd-number-interval rule scaled to 5 s blocks: successive equal-time-interval distances from rest are in the ratio 1:3:5:7..., which 125:375:625 (=125×1:125×3:125×5) matches exactly.'
+});
+neetPyq({family:272,
+ title:'Average velocity and average speed under a reversing acceleration',
+ skill:'Distinguishing net displacement from total path length under a reversing acceleration',
+ difficulty:'Hard',time:180,multi:false,
+ question:'A toy car with charge q moves on a frictionless horizontal plane surface under the influence of a uniform electric field E. Due to the force qE, its velocity increases from 0 to 6 m/s in one second duration. At that instant the direction of the field is reversed. The car continues to move for two more seconds under the influence of this field. The average velocity and the average speed of the toy car between 0 to 3 seconds are respectively',
+ options:['2 m/s, 4 m/s','1 m/s, 3 m/s','1 m/s, 3.5 m/s','1.5 m/s, 3 m/s'],
+ correct:1,
+ answer:'Acceleration magnitude a=6 m/s² throughout. S₁(0-1s)=3m forward, S₂(1-2s)=3m forward (6×1−3), S₃(2-3s)=−3m (reversing). Net displacement=3m ⇒ avg velocity=1 m/s; total distance=9m ⇒ avg speed=3 m/s.',
+ short:'a=Δv/Δt=6/1=6 m/s². S₁=½(6)(1)²=3m. At t=1, v=6; field reverses, car decelerates at 6 m/s². S₂(1 to 2s)=6(1)−½(6)(1)²=3m (v=0 at t=2). S₃(2 to 3s)=−½(6)(1)²=−3m (now moving backward). Net displacement=3+3−3=3m ⇒ avg velocity=1 m/s. Total distance=3+3+3=9m ⇒ avg speed=3 m/s.',
+ brief:[
+  ['Find the (constant magnitude) acceleration from the first second.','a=6/1=6 m/s²'],
+  ['Track displacement in each 1-second leg: accelerating (0-1s), decelerating to rest (1-2s), then reversing (2-3s).','S₁=3m, S₂=3m, S₃=−3m'],
+  ['Net displacement over total distance gives average velocity and average speed.','displacement=3m ⇒ avg velocity=1 m/s; distance=9m ⇒ avg speed=3 m/s']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A three-leg velocity/displacement bookkeeping problem fully conveyed by the worked steps.',
+ examLabel:'NEET 2018',
+ url:'https://questions.examside.com/past-years/medical/question/a-toy-car-with-charge-q-moves-on-a-frictionless-horizontal-p-neet-physics-electrostatics-vsmqxni2lultdpyg',
+ printedOptionKey:'B',
+ independentAnswer:'a=(6−0)/1=6 m/s² (magnitude, direction reverses at t=1s). For 0≤t≤1: S₁=½(6)(1)²=3m, v(1)=6 m/s. For 1≤t≤2 (deceleration a=−6 m/s² now): S₂=6(1)−½(6)(1)²=3m, v(2)=6−6=0. For 2≤t≤3 (continuing under the same reversed field, now accelerating backward from rest): S₃=−½(6)(1)²=−3m. Total displacement=3+3−3=3m over 3s ⇒ avg velocity=1 m/s. Total distance=|3|+|3|+|−3|=9m over 3s ⇒ avg speed=3 m/s.',
+ verificationNotes:'Cross-checked the velocity at each second: v(0)=0, v(1)=6, v(2)=0, v(3)=−6 — consistent with a constant-magnitude 6 m/s² acceleration whose direction flips once at t=1s, confirming the three-leg displacement split used above.'
+});
+neetPyq({family:273,
+ title:'Distance covered in the last t seconds of a vertical ascent',
+ skill:'Reframing "last t seconds of ascent" as the first t seconds of the (time-reversed) fall from the top',
+ difficulty:'Medium',time:120,multi:false,
+ question:'If a ball is thrown vertically upwards with speed u, the distance covered during the last t seconds of its ascent is',
+ options:['ut','<span class="fraction"><span>1</span><span>2</span></span>gt²','ut − <span class="fraction"><span>1</span><span>2</span></span>gt²','(u + gt) t.'],
+ correct:1,
+ answer:'The last t seconds of ascent, run backwards, is the same as the first t seconds of falling from rest at the top — distance ½gt², independent of u.',
+ short:'At the top, v=0. Working backward t seconds from the top is equivalent to falling from rest for t seconds: distance=½gt².',
+ brief:[
+  ['Let T be the total time to the top; velocity at time (T−t) is v=u−g(T−t)=gt (since u=gT).','velocity entering the last t seconds = gt'],
+  ['Distance in that interval: s=(gt)t−½gt².','s=½gt², same as falling from rest for time t']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single reversed-fall distance calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2003',
+ url:'https://questions.examside.com/past-years/medical/question/if-a-ball-is-thrown-vertically-upwards-with-speed-u-the-dis-neet-physics-motion-in-a-straight-line-uyqxf8ptpttudjpm',
+ printedOptionKey:'B',
+ independentAnswer:'Let T=u/g be the time to reach the top. Velocity at time (T−t), i.e. t seconds before the top: v=u−g(T−t)=u−gT+gt=gt (since u=gT). Distance covered in the last t seconds = v·t−½gt²=(gt)t−½gt²=½gt².',
+ verificationNotes:'Cross-checked with a concrete case: u=20 m/s, g=10, T=2s. Last t=1s of ascent is from t=1 to t=2. Height at t=1: 20(1)−5(1)=15m. Height at t=2 (top): 20(2)−5(4)=20m. Distance=20−15=5m, and ½(10)(1)²=5m — matches, independent of u.'
+});
+neetPyq({family:274,
+ title:'Distance travelled between two instants from a given velocity function',
+ skill:'Integrating a polynomial velocity function over a stated interval',
+ difficulty:'Medium',time:120,multi:false,
+ question:'If the velocity of a particle is v = At + Bt², where A and B are constants, then the distance travelled by it between 1 s and 2 s is',
+ options:[
+  '<span class="fraction"><span>3</span><span>2</span></span>A + <span class="fraction"><span>7</span><span>3</span></span>B',
+  '<span class="fraction"><span>A</span><span>2</span></span> + <span class="fraction"><span>B</span><span>3</span></span>',
+  '<span class="fraction"><span>3</span><span>2</span></span>A + 4B',
+  '3A + 7B'
+ ],
+ correct:0,
+ answer:'x(t)=At²/2+Bt³/3. x(2)−x(1)=(2A+8B/3)−(A/2+B/3)=3A/2+7B/3.',
+ short:'x=At²/2+Bt³/3. x(2)=2A+8B/3. x(1)=A/2+B/3. Difference=3A/2+7B/3.',
+ brief:[
+  ['Integrate v to get x.','x=At²/2+Bt³/3'],
+  ['Evaluate at t=2 and t=1, and subtract.','x(2)−x(1)=(2A+8B/3)−(A/2+B/3)=3A/2+7B/3']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single definite-integral distance calculation fully conveyed by the worked steps.',
+ examLabel:'NEET 2016 Phase 1',
+ url:'https://questions.examside.com/past-years/medical/question/if-the-velocity-of-a-particle-is-v-at-bt2-where-a-and-neet-physics-motion-in-a-straight-line-7o6ksvtvknssbade',
+ printedOptionKey:'A',
+ independentAnswer:'x(t)=∫v dt=At²/2+Bt³/3+C. x(2)−x(1)=[2A+8B/3]−[A/2+B/3]=(2A−A/2)+(8B/3−B/3)=3A/2+7B/3.',
+ verificationNotes:'Cross-checked with A=2,B=3 (v=2t+3t²≥0 on [1,2], so distance=displacement): x(2)−x(1)=∫₁²(2t+3t²)dt=[t²+t³]₁²=(4+8)−(1+1)=10, and 3(2)/2+7(3)/3=3+7=10 — matches.'
+});
+neetPyq({family:275,
+ title:'Acceleration at a given instant from a cubic position function',
+ skill:'Differentiating twice to get acceleration from position',
+ difficulty:'Easy',time:90,multi:false,
+ question:'Motion of a particle is given by equation s = (3t³ + 7t² + 14t + 8) m. The value of acceleration of the particle at t = 1 sec is',
+ options:['10 m/s²','32 m/s²','23 m/s²','16 m/s²'],
+ correct:1,
+ answer:'v=9t²+14t+14; a=18t+14. At t=1: a=32 m/s².',
+ short:'v=ds/dt=9t²+14t+14. a=dv/dt=18t+14. At t=1: a=18+14=32 m/s².',
+ brief:[
+  ['Differentiate s once for velocity, once more for acceleration.','v=9t²+14t+14; a=18t+14'],
+  ['Evaluate at t=1.','a=18(1)+14=32 m/s²']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single double-differentiation calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2000',
+ url:'https://questions.examside.com/past-years/medical/question/motion-of-a-particle-is-given-by-equation-s-3t3-7t2-1-neet-physics-motion-in-a-straight-line-zg9ay4zaboharhsp',
+ printedOptionKey:'B',
+ independentAnswer:'s=3t³+7t²+14t+8. v=ds/dt=9t²+14t+14. a=dv/dt=18t+14. At t=1: a=18(1)+14=32 m/s².',
+ verificationNotes:'Cross-checked by direct numerical differentiation: s(1.01)−s(0.99) over 0.02 s gives v(1)≈37.00, matching 9+14+14=37; and v(1.01)−v(0.99) over 0.02 s gives a(1)≈32.00 — matches.'
+});
+neetPyq({family:276,
+ title:'Final speed of a second drop with the same fall height but an initial downward speed',
+ skill:'Adding kinetic-energy-equivalent speed contributions for the same height of fall',
+ difficulty:'Medium',time:120,multi:false,
+ question:'A body dropped from a height h with initial velocity zero, strikes the ground with a velocity 3 m/s. Another body of same mass dropped from the same height h with an initial velocity of 4 m/s. The final velocity of second mass, with which it strikes the ground is',
+ options:['5 m/s','12 m/s','3 m/s','4 m/s'],
+ correct:0,
+ answer:'First body: v₁²=2gh=9. Second body: v₂²=4²+2gh=16+9=25 ⇒ v₂=5 m/s.',
+ short:'From the first body, 2gh=3²=9. Second body: v₂²=4²+2gh=16+9=25 ⇒ v₂=5 m/s.',
+ brief:[
+  ['Use the first body to find 2gh.','v₁²=0+2gh=9 ⇒ 2gh=9'],
+  ['Apply the same 2gh to the second body, now with an initial downward speed of 4 m/s.','v₂²=4²+2gh=16+9=25 ⇒ v₂=5 m/s']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single two-body "same height" speed comparison fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1996',
+ url:'https://questions.examside.com/past-years/medical/question/pa-body-dropped-from-a-height-h-with-initial-velocity-ze-neet-physics-zefjlwfluhexpdbd',
+ printedOptionKey:'A',
+ independentAnswer:'v²=u²+2gh. First body: u=0, v=3 ⇒ 2gh=9. Second body: u=4, same h, so v²=u²+2gh=16+9=25 ⇒ v=5 m/s.',
+ verificationNotes:'Cross-checked by finding h explicitly (needs a g value): with g=10, h=9/20=0.45m. Second body: v²=16+2(10)(0.45)=16+9=25 ⇒ v=5 m/s — the explicit h is not needed, confirming 2gh is the only quantity that matters.'
+});
+neetPyq({family:277,
+ title:'Tower height from the distance fallen in the last two seconds',
+ skill:'Subtracting cumulative free-fall distances to isolate a trailing interval',
+ difficulty:'Medium',time:150,multi:false,
+ question:'A body dropped from top of a tower fall through 40 m during the last two seconds of its fall. The height of tower is (g = 10 m/s²)',
+ options:['60 m','45 m','80 m','50 m'],
+ correct:1,
+ answer:'Let total fall time be T. 5T²−5(T−2)²=40 ⇒ 20T−20=40 ⇒ T=3s. Height=5(3)²=45 m.',
+ short:'h(T)−h(T−2)=40: 5T²−5(T−2)²=40 ⇒ 20T−20=40 ⇒ T=3s. H=5(3)²=45 m.',
+ brief:[
+  ['Let T be the total fall time; the last 2 s cover h(T)−h(T−2).','5T²−5(T−2)²=40'],
+  ['Expand and solve for T.','20T−20=40 ⇒ T=3 s'],
+  ['Total height.','H=½(10)(3)²=45 m']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single total-fall-time-from-a-trailing-interval calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1992',
+ url:'https://questions.examside.com/past-years/medical/question/pa-body-dropped-from-top-of-a-tower-fall-through-40-m-duri-neet-physics-a9q9iwxvzlvnbhyi',
+ printedOptionKey:'B',
+ independentAnswer:'h(t)=5t². Last 2 s: h(T)−h(T−2)=5T²−5(T²−4T+4)=20T−20=40 ⇒ T=3 s. H=5(3²)=45 m.',
+ verificationNotes:'Cross-checked directly: h(3)=45, h(1)=5, difference=40 — matches the given "40 m in the last two seconds" exactly.'
+});
+neetPyq({family:278,
+ title:'Ratio of distances in the 4th and 3rd second from rest',
+ skill:'Distance in the nth second of uniformly accelerated motion from rest',
+ difficulty:'Easy',time:90,multi:false,
+ question:'A body starts from rest, what is the ratio of the distance travelled by the body during the 4th and 3rd second?',
+ options:['7/5','5/7','7/3','3/7'],
+ correct:0,
+ answer:'S_n∝(2n−1): S₄/S₃=(2×4−1)/(2×3−1)=7/5.',
+ short:'S_n=(a/2)(2n−1). S₄=(a/2)(7). S₃=(a/2)(5). Ratio=7/5.',
+ brief:[
+  ['Distance in the nth second from rest is S_n=(a/2)(2n−1).','S₄=(a/2)(7), S₃=(a/2)(5)'],
+  ['Take the ratio.','S₄/S₃=7/5']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single nth-second distance-ratio calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1993',
+ url:'https://questions.examside.com/past-years/medical/question/pa-body-starts-from-rest-what-is-the-ratio-of-the-distanc-neet-physics-khutefhs963geeq5',
+ printedOptionKey:'A',
+ independentAnswer:'From rest, S_n=(a/2)(2n−1). S₄=(a/2)(7), S₃=(a/2)(5). S₄/S₃=7/5, independent of a.',
+ verificationNotes:'Cross-checked numerically with a=2 m/s²: S₄=7m, S₃=5m, ratio 7/5 — matches.'
+});
+
+neetPyq({family:279,
+ title:'Total block length from a bullet\'s speed drop over a known first segment',
+ skill:'Applying v²=u²−2as across two segments of uniform retardation',
+ difficulty:'Hard',time:180,multi:false,
+ question:'A bullet from a gun is fired on a rectangular wooden block with velocity u. When bullet travels 24 cm through the block along its length horizontally, velocity of bullet becomes u/3. Then it further penetrates into the block in the same direction before coming to rest exactly at the other end of the block. The total length of the block is:',
+ options:['24 cm','28 cm','30 cm','27 cm'],
+ correct:3,
+ answer:'Uniform retardation a: (u/3)²=u²−2a(24) ⇒ a=u²/54. Full stop: 0=u²−2aL ⇒ L=u²/(2a)=27 cm.',
+ short:'(u/3)²=u²−48a ⇒ 48a=8u²/9 ⇒ a=u²/54. Full length L: 0=u²−2aL ⇒ L=u²/(2a)=27 cm.',
+ brief:[
+  ['Use v²=u²−2as over the first 24 cm, where v=u/3.','(u/3)²=u²−2a(24) ⇒ a=u²/54'],
+  ['Apply v²=u²−2as over the full length L, where the bullet stops (v=0).','0=u²−2aL ⇒ L=u²/(2a)=27 cm']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single two-segment constant-retardation calculation fully conveyed by the worked steps.',
+ examLabel:'NEET 2023',
+ url:'https://questions.examside.com/past-years/medical/question/pa-bullet-from-a-gun-is-fired-on-a-rectangular-wooden-bloc-neet-physics-units-and-measurement-onrgkjmnh9epvmsq',
+ printedOptionKey:'D',
+ independentAnswer:'Let a be the (constant) retardation. Over the first 24 cm: (u/3)²=u²−2a(24) ⇒ u²/9=u²−48a ⇒ 48a=8u²/9 ⇒ a=u²/54. Over the full length L (bullet stops): 0=u²−2aL ⇒ L=u²/(2a)=u²/(2·u²/54)=27 cm.',
+ verificationNotes:'Cross-checked by finding the second segment\'s length directly: from v=u/3 to 0 under the same a, L₂=(u/3)²/(2a)=(u²/9)/(2·u²/54)=3 cm, so total L=24+3=27 cm — matches.'
+});
+neetPyq({family:280,
+ title:'Average speed over three equal-distance legs at three different speeds',
+ skill:'Average speed as total distance over total time for three equal-distance legs',
+ difficulty:'Medium',time:150,multi:false,
+ question:'A bus travelling the first one-third distance at a speed of 10 km/h, the next one-third at 20 km/h and at last one-third at 60 km/h. The average speed of the bus is',
+ options:['9 km/h','16 km/h','18 km/h','48 km/h'],
+ correct:2,
+ answer:'Let total distance=3d. Total time=d/10+d/20+d/60=d(6+3+1)/60=10d/60=d/6. Average speed=3d/(d/6)=18 km/h.',
+ short:'Time for each third (distance d): d/10, d/20, d/60. Total time=d(1/10+1/20+1/60)=10d/60=d/6. Average speed=3d/(d/6)=18 km/h.',
+ brief:[
+  ['Let each third of the journey be distance d; find the time for each.','t₁=d/10, t₂=d/20, t₃=d/60'],
+  ['Sum the times and divide total distance by total time.','total time=d/6 ⇒ average speed=3d/(d/6)=18 km/h']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single three-leg average-speed derivation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1991',
+ url:'https://questions.examside.com/past-years/medical/question/pa-bus-travelling-the-first-one-third-distance-at-a-speed-neet-physics-jwf2itr5bckihurp',
+ printedOptionKey:'C',
+ independentAnswer:'Let each third be distance d (total 3d). t₁=d/10, t₂=d/20, t₃=d/60. Total time=d(6/60+3/60+1/60)=10d/60=d/6. Average speed=3d/(d/6)=18 km/h.',
+ verificationNotes:'Cross-checked with d=60 km (total 180 km): times are 6h, 3h, 1h, total 10h; average speed=180/10=18 km/h — matches.'
+});
+neetPyq({family:281,
+ title:'Maximum velocity from an accelerate-then-decelerate trip of fixed total time',
+ skill:'Matching the peak velocity between an accelerating and a decelerating phase of the same trip',
+ difficulty:'Medium',time:150,multi:false,
+ question:'A car accelerates from rest at a constant rate α for some time after which it decelerates at a constant rate β and comes to rest. If total time elapsed is t, then maximum velocity acquired by car will be',
+ options:[
+  '<span class="fraction"><span>(α²−β²)t</span><span>αβ</span></span>',
+  '<span class="fraction"><span>(α²+β²)t</span><span>αβ</span></span>',
+  '<span class="fraction"><span>(α+β)t</span><span>αβ</span></span>',
+  '<span class="fraction"><span>αβt</span><span>α+β</span></span>'
+ ],
+ correct:3,
+ answer:'Accelerating for t₁=v/α and decelerating for t₂=v/β, with t₁+t₂=t: v(1/α+1/β)=t ⇒ v=αβt/(α+β).',
+ short:'t₁=v/α, t₂=v/β. t₁+t₂=t ⇒ v(1/α+1/β)=t ⇒ v=αβt/(α+β).',
+ brief:[
+  ['Let v be the maximum (peak) velocity; find the time spent in each phase.','t₁=v/α (accelerating), t₂=v/β (decelerating)'],
+  ['The two times sum to the total time t; solve for v.','v(1/α+1/β)=t ⇒ v=αβt/(α+β)']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single peak-velocity derivation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1994',
+ url:'https://questions.examside.com/past-years/medical/question/pa-car-accelerates-from-rest-at-a-constant-rate-alpha-f-neet-physics-ifgnaom8vfm5al2o',
+ printedOptionKey:'D',
+ independentAnswer:'Let v be the peak velocity. Accelerating phase: t₁=v/α. Decelerating phase: t₂=v/β. t₁+t₂=t ⇒ v/α+v/β=t ⇒ v(α+β)/(αβ)=t ⇒ v=αβt/(α+β).',
+ verificationNotes:'Cross-checked with α=β: formula gives v=α²t/(2α)=αt/2, matching the simple symmetric case where the car spends equal time t/2 accelerating and t/2 decelerating, so v=α(t/2).'
+});
+neetPyq({family:282,
+ title:'Average speed over two equal-distance legs at two given speeds',
+ skill:'Harmonic mean of two speeds over equal distances',
+ difficulty:'Easy',time:90,multi:false,
+ question:'A car covers the first half of the distance between two places at 40 km/h and another half at 60 km/h. The average speed of the car is',
+ options:['40 km/h','48 km/h','50 km/h','60 km/h'],
+ correct:1,
+ answer:'Average speed=2(40)(60)/(40+60)=4800/100=48 km/h.',
+ short:'Harmonic mean of 40 and 60: 2(40)(60)/(40+60)=48 km/h.',
+ brief:[
+  ['For two equal-distance legs, average speed is the harmonic mean of the two speeds.','2v₁v₂/(v₁+v₂)'],
+  ['Substitute v₁=40, v₂=60.','2(40)(60)/100=48 km/h']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single two-leg harmonic-mean calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1990',
+ url:'https://questions.examside.com/past-years/medical/question/pa-car-covers-the-first-half-of-the-distance-between-two-p-neet-physics-fleq1yc1w4kzxhkt',
+ printedOptionKey:'B',
+ independentAnswer:'Let each half be distance d. Time=d/40+d/60=d(3+2)/120=5d/120=d/24. Average speed=2d/(d/24)=48 km/h.',
+ verificationNotes:'Cross-checked with d=120 km (total 240 km): times are 3h and 2h, total 5h; average speed=240/5=48 km/h — matches.'
+});
+neetPyq({family:283,
+ title:'Velocity at the midpoint of a constant-acceleration run between two known speeds',
+ skill:'v² is linear in distance under constant acceleration, so interpolate on v², not on v',
+ difficulty:'Hard',time:180,multi:false,
+ question:'A car is moving along a straight road with a uniform acceleration. It passes through two points A and B separated by a distance with velocity 30 km/h and 40 km/h respectively. The velocity of the car midway between A and B is',
+ options:['33.3 km/h','20√2 km/h','25√2 km/h','35 km/h'],
+ correct:2,
+ answer:'v² grows linearly with distance under constant acceleration, so v(midway)²=(v_A²+v_B²)/2=(900+1600)/2=1250 ⇒ v=25√2 km/h.',
+ short:'v²=u²+2as is linear in s. At the midpoint, v_mid²=(v_A²+v_B²)/2=1250 ⇒ v_mid=√1250=25√2 km/h.',
+ brief:[
+  ['Let the A-to-B distance be d; write v² at A, midpoint, and B using v²=u²+2as.','v_A²=30², v_mid²=v_A²+2a(d/2), v_B²=v_A²+2ad'],
+  ['Eliminate a: v_mid² is the average of v_A² and v_B² (since v² is linear in distance).','v_mid²=(30²+40²)/2=1250'],
+  ['Take the square root.','v_mid=√1250=25√2 km/h']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single constant-acceleration midpoint-velocity derivation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1988',
+ url:'https://questions.examside.com/past-years/medical/question/pa-car-is-moving-along-a-straight-road-with-a-uniform-acce-neet-physics-xpasiuked7vacrch',
+ printedOptionKey:'C',
+ independentAnswer:'Let A be at s=0, B at s=d. v(s)²=v_A²+2as (linear in s). At s=d: v_B²=v_A²+2ad ⇒ 2ad=1600−900=700. At s=d/2: v_mid²=v_A²+2a(d/2)=900+350=1250 ⇒ v_mid=√1250=25√2 ≈ 35.36 km/h.',
+ verificationNotes:'Cross-checked that v_mid² really is the simple average of v_A² and v_B² (not of v_A and v_B themselves) by the linear-in-s argument above; (900+1600)/2=1250, and 25√2≈35.36 is close to but distinct from the naive (and wrong) arithmetic-mean guess of 35 km/h, which is offered as a distractor.'
+});
+neetPyq({family:284,
+ title:'Solving for an unknown second-leg speed from a given average speed',
+ skill:'Inverting the two-leg average-speed (harmonic mean) relation',
+ difficulty:'Medium',time:120,multi:false,
+ question:'A car moves a distance of 200 m. It covers the first half of the distance at speed 40 km/h and the second half of distance at speed x. The average speed is 48 km/h. The value of x is',
+ options:['56 km/h','60 km/h','50 km/h','48 km/h'],
+ correct:1,
+ answer:'48=2(40)(x)/(40+x) ⇒ 48(40+x)=80x ⇒ 1920+48x=80x ⇒ x=60 km/h.',
+ short:'2(40)(x)/(40+x)=48 ⇒ 80x=1920+48x ⇒ 32x=1920 ⇒ x=60 km/h.',
+ brief:[
+  ['Set the harmonic-mean average-speed formula equal to the given 48 km/h.','2(40)x/(40+x)=48'],
+  ['Solve for x.','80x=48(40+x) ⇒ 32x=1920 ⇒ x=60 km/h']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single inverse-harmonic-mean calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1991',
+ url:'https://questions.examside.com/past-years/medical/question/pa-car-moves-a-distance-of-200-m-it-covers-the-first-half-neet-physics-omkxw8a72kldwr3z',
+ printedOptionKey:'B',
+ independentAnswer:'For two equal-distance legs, average speed=2(40)x/(40+x). Setting this to 48: 2(40)x=48(40+x) ⇒ 80x=1920+48x ⇒ 32x=1920 ⇒ x=60 km/h.',
+ verificationNotes:'Cross-checked by computing the average speed directly with x=60 and d=100 km per half: times are 2.5h and 5/3h, total 25/6 h; average speed=200/(25/6)=48 km/h — matches.'
+});
+neetPyq({family:285,
+ title:'Stopping distance at a new speed from the same braking deceleration',
+ skill:'Stopping distance scales with the square of the initial speed for a fixed deceleration',
+ difficulty:'Medium',time:120,multi:false,
+ question:'A car moving with a speed of 40 km/h can be stopped by applying brakes after at least 2 m. If the same car is moving with a speed of 80 km/h, what is the minimum stopping distance?',
+ options:['2 m','8 m','20 m','4 m'],
+ correct:1,
+ answer:'Stopping distance ∝ v² for the same braking deceleration: d₂=2×(80/40)²=2×4=8 m.',
+ short:'v²=2as ⇒ s∝v² for fixed a. d₂/d₁=(80/40)²=4 ⇒ d₂=2×4=8 m.',
+ brief:[
+  ['The maximum braking deceleration is the same in both cases, and stopping distance s=v²/(2a) is proportional to v².','d₂/d₁=(v₂/v₁)²=(80/40)²=4'],
+  ['Apply the ratio to the known distance.','d₂=2 m × 4 = 8 m']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single v²-scaling stopping-distance calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1998',
+ url:'https://questions.examside.com/past-years/medical/question/pa-car-moving-with-a-speed-of-40-mathrmkmh-can-be-s-neet-physics-4le3l3ncdfsacrcb',
+ printedOptionKey:'B',
+ independentAnswer:'s=v²/(2a), with a (the maximum braking deceleration) the same in both cases. s₁=v₁²/(2a)=2 m ⇒ a=v₁²/4. At v₂=2v₁: s₂=v₂²/(2a)=(2v₁)²/(2·v₁²/4)=4v₁²·4/(2v₁²)=8 m.',
+ verificationNotes:'Cross-checked by finding a explicitly in consistent units (v₁=40 km/h=100/9 m/s): a=v₁²/(2×2)=(100/9)²/4≈30.9 m/s². Then s₂=v₂²/(2a) with v₂=80 km/h=200/9 m/s gives s₂=(200/9)²/(2×30.9)≈8.0 m — matches.'
+});
+neetPyq({family:286,
+ title:'Height of a bridge from the time a thrown ball takes to reach the water',
+ skill:'s=ut+½gt² with an upward initial velocity and a downward net displacement',
+ difficulty:'Medium',time:120,multi:false,
+ question:'A horizontal bridge is built across a river. A student standing on the bridge throws a small ball vertically upwards with a velocity 4 m/s. The ball strikes the water surface after 4 s. The height of bridge above water surface is (Take g = 10 m/s²)',
+ options:['60 m','64 m','68 m','56 m'],
+ correct:1,
+ answer:'Taking downward positive: h=−4(4)+½(10)(4)²=−16+80=64 m.',
+ short:'h=ut+½gt² with u=−4 m/s (upward), t=4s, g=10: h=−16+80=64 m.',
+ brief:[
+  ['Take downward as positive; the initial velocity is −4 m/s (thrown up).','h=ut+½gt²=−4(4)+½(10)(4)²'],
+  ['Evaluate.','h=−16+80=64 m']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single signed-displacement free-fall-with-initial-velocity calculation fully conveyed by the worked steps.',
+ examLabel:'NEET 2023',
+ url:'https://questions.examside.com/past-years/medical/question/pa-horizontal-bridge-is-built-across-a-river-a-student-st-neet-physics-units-and-measurement-fdcp8ansqzwd0qbk',
+ printedOptionKey:'B',
+ independentAnswer:'Taking downward positive, initial velocity u=−4 m/s, a=g=10 m/s², t=4s. Net downward displacement (the bridge height) h=ut+½at²=−4(4)+½(10)(16)=−16+80=64 m.',
+ verificationNotes:'Cross-checked by splitting the motion: time to reach the top=4/10=0.4s, rising 4(0.4)−½(10)(0.4)²=1.6−0.8=0.8 m above the bridge; remaining fall time=3.6s, falling ½(10)(3.6)²=64.8 m from that peak; net height below the bridge=64.8−0.8=64 m — matches.'
+});
+neetPyq({family:287,
+ title:'Ratio of initial velocity to initial acceleration from a quartic position function',
+ skill:'Differentiating a quartic position function twice and evaluating at t=0',
+ difficulty:'Medium',time:120,multi:false,
+ question:'A particle is moving along x-axis with its position (x) varying with time (t) as x = αt⁴ + βt² + γt + δ. The ratio of its initial velocity to its initial acceleration, respectively, is:',
+ options:['2α : δ','γ : 2δ','4α : β','γ : 2β'],
+ correct:3,
+ answer:'v=4αt³+2βt+γ ⇒ v(0)=γ. a=12αt²+2β ⇒ a(0)=2β. Ratio=γ:2β.',
+ short:'v=dx/dt=4αt³+2βt+γ, so v(0)=γ. a=dv/dt=12αt²+2β, so a(0)=2β. Ratio v(0):a(0)=γ:2β.',
+ brief:[
+  ['Differentiate x once for velocity, evaluate at t=0.','v=4αt³+2βt+γ ⇒ v(0)=γ'],
+  ['Differentiate once more for acceleration, evaluate at t=0.','a=12αt²+2β ⇒ a(0)=2β'],
+  ['Form the ratio.','v(0):a(0)=γ:2β']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single double-differentiation-at-t=0 calculation fully conveyed by the worked steps.',
+ examLabel:'NEET 2024 (Re-Examination)',
+ url:'https://questions.examside.com/past-years/medical/question/pa-particle-is-moving-along-x-axis-with-its-position--neet-physics-units-and-measurement-rouxm2lz1yvta639',
+ printedOptionKey:'D',
+ independentAnswer:'x=αt⁴+βt²+γt+δ. v=dx/dt=4αt³+2βt+γ, so v(0)=γ. a=dv/dt=12αt²+2β, so a(0)=2β. The ratio v(0)/a(0)=γ/(2β), i.e. γ:2β.',
+ verificationNotes:'Cross-checked with a concrete case α=1,β=2,γ=3,δ=0: x=t⁴+2t²+3t, v=4t³+4t+3 ⇒ v(0)=3=γ ✓; a=12t²+4 ⇒ a(0)=4=2β=2(2) ✓ — matches.'
+});
+neetPyq({family:288,
+ title:'Velocity at the instant acceleration vanishes, from a cubic displacement function',
+ skill:'Finding where the second derivative is zero, then evaluating the first derivative there',
+ difficulty:'Medium',time:120,multi:false,
+ question:'A particle moves along a straight line such that its displacement at any time t is given by s = (t³ − 6t² + 3t + 4) metres. The velocity when the acceleration is zero is',
+ options:['3 m/s','42 m/s','−9 m/s','−15 m/s'],
+ correct:2,
+ answer:'v=3t²−12t+3; a=6t−12=0 ⇒ t=2. v(2)=12−24+3=−9 m/s.',
+ short:'v=3t²−12t+3. a=6t−12=0 at t=2. v(2)=3(4)−24+3=−9 m/s.',
+ brief:[
+  ['Differentiate s for velocity, and again for acceleration.','v=3t²−12t+3; a=6t−12'],
+  ['Find when a=0.','6t−12=0 ⇒ t=2'],
+  ['Evaluate v at that instant.','v(2)=12−24+3=−9 m/s']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single stationary-acceleration velocity calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1994',
+ url:'https://questions.examside.com/past-years/medical/question/pa-particle-moves-along-a-straight-line-such-that-its-disp-neet-physics-yms5bgmvblrz53yh',
+ printedOptionKey:'C',
+ independentAnswer:'s=t³−6t²+3t+4. v=ds/dt=3t²−12t+3. a=dv/dt=6t−12. a=0 ⇒ t=2. v(2)=3(4)−12(2)+3=12−24+3=−9 m/s.',
+ verificationNotes:'Cross-checked by confirming t=2 is indeed where v is at a turning point (minimum, since a changes from negative to positive there): v(1)=3−12+3=−6, v(2)=−9, v(3)=27−36+3=−6 — v(2) is the lowest, consistent with it being the vertex of the parabola v(t), where dv/dt=a=0.'
+});
+neetPyq({family:289,
+ title:'Coin-drop time in a lift at rest versus moving with constant velocity',
+ skill:'Recognising a uniformly-moving frame as equivalent to an inertial frame at rest',
+ difficulty:'Medium',time:120,multi:false,
+ question:'A person standing on the floor of an elevator drops a coin. The coin reaches the floor in time t₁ if the elevator is at rest and in time t₂ if the elevator is moving uniformly. Then',
+ options:['t₁ = t₂','t₂ may be greater than, less than or equal to t₁ depending upon whether the lift is going up or down','t₁ < t₂','t₁ > t₂'],
+ correct:0,
+ answer:'A lift moving with constant velocity is just as inertial as one at rest; relative to the lift, the coin always falls the same height under the same acceleration g, so t₁=t₂.',
+ short:'Relative to the (uniformly moving, hence inertial) lift, the coin starts from rest and falls the same height under g in both cases, so t₁=t₂.',
+ brief:[
+  ['A lift moving with constant velocity is an inertial frame, exactly like a lift at rest.','relative to the lift, the coin starts from rest with acceleration g in both cases'],
+  ['The coin falls the same height relative to the floor in both cases.','t₁=t₂, regardless of the lift\'s (constant) velocity']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single frame-of-reference equivalence argument fully conveyed by the worked steps.',
+ examLabel:'NEET 2019 (Odisha)',
+ url:'https://questions.examside.com/past-years/medical/question/pa-person-standing-on-the-floor-of-an-elevator-drops-a-coi-neet-physics-jrfkfe74vionvl76',
+ printedOptionKey:'A',
+ independentAnswer:'In the lift\'s own reference frame, which is inertial whether the lift is at rest or moving with constant velocity, the coin starts from rest (relative to the lift) and falls a fixed height h under acceleration g in both cases: h=½gt² gives the same t in both cases, so t₁=t₂.',
+ verificationNotes:'Cross-checked in the ground frame for a lift moving up at constant speed V: the coin\'s position is h₀+Vt−½gt² relative to the ground, and the floor\'s position is Vt (same V, since no acceleration) — so the coin reaches the floor when h₀−½gt²=0, i.e. exactly the same equation (and the same t) as when the lift is at rest.'
+});
+neetPyq({family:290,
+ title:'Time for a bird flying against a moving train to cross it',
+ skill:'Relative speed for two bodies moving in opposite directions along the same line',
+ difficulty:'Easy',time:90,multi:false,
+ question:'A train of 150 metre length is going towards north direction at a speed of 10 m/s. A parrot flies at the speed of 5 m/s towards south direction parallel to the railway track. The time taken by the parrot to cross the train is',
+ options:['12 sec','8 sec','15 sec','10 sec'],
+ correct:3,
+ answer:'Opposite directions add: relative speed=10+5=15 m/s. Time=150/15=10 s.',
+ short:'Relative speed (opposite directions)=10+5=15 m/s. Time=150/15=10 s.',
+ brief:[
+  ['The train and parrot move in opposite directions along the same line, so their speeds add.','relative speed=10+5=15 m/s'],
+  ['Divide the train\'s length by the relative speed.','time=150/15=10 s']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single opposite-direction relative-speed crossing-time calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1988',
+ url:'https://questions.examside.com/past-years/medical/question/pa-train-of-150-metre-length-is-going-towards-north-direct-neet-physics-5lkyzztotcehhldn',
+ printedOptionKey:'D',
+ independentAnswer:'Taking north as positive, train velocity=+10 m/s, parrot velocity=−5 m/s. Relative velocity of parrot with respect to train=−5−10=−15 m/s, magnitude 15 m/s. Time to cross the 150 m train=150/15=10 s.',
+ verificationNotes:'Cross-checked in the ground frame: in time t, the train and the parrot together close the 150 m gap at a combined rate of 15 m/s — 150/15=10 s either way.'
+});
+neetPyq({family:291,
+ title:'Distance covered while accelerating uniformly from rest to a given speed',
+ skill:'Average velocity for uniformly accelerated motion from rest',
+ difficulty:'Easy',time:90,multi:false,
+ question:'If a car at rest accelerates uniformly to a speed of 144 km/h in 20 sec, it covers a distance of',
+ options:['1440 cm','2980 cm','20 m','400 m'],
+ correct:3,
+ answer:'144 km/h=40 m/s. Average speed=(0+40)/2=20 m/s. Distance=20×20=400 m.',
+ short:'144 km/h=40 m/s. Average velocity=20 m/s. Distance=20×20s=400 m.',
+ brief:[
+  ['Convert the final speed to m/s.','144 km/h = 40 m/s'],
+  ['Average velocity for constant acceleration from rest is half the final speed.','v_avg=(0+40)/2=20 m/s'],
+  ['Distance=average velocity × time.','20×20=400 m']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single uniform-acceleration-from-rest distance calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1997',
+ url:'https://questions.examside.com/past-years/medical/question/pif-a-car-at-rest-accelerates-uniformly-to-a-speed-of-144-neet-physics-8fecnvgidnpyxmix',
+ printedOptionKey:'D',
+ independentAnswer:'v=144 km/h=40 m/s. a=(40−0)/20=2 m/s². s=ut+½at²=0+½(2)(20)²=400 m.',
+ verificationNotes:'Cross-checked using s=average velocity×time: (0+40)/2×20=400 m — matches the ½at² route exactly.'
+});
+
+neetPyq({family:292,
+ title:'Acceleration as a function of position from an implicit t(x) relation',
+ skill:'Differentiating an implicit t(x) relation to find v(x), then a via the chain rule',
+ difficulty:'Hard',time:180,multi:false,
+ question:'In some appropriate units, time t and position x relation of a moving particle is given by t = x² + x. The acceleration of the particle is',
+ options:[
+  '<span class="fraction"><span>2</span><span>(x+1)³</span></span>',
+  '<span class="fraction"><span>2</span><span>2x+1</span></span>',
+  '−<span class="fraction"><span>2</span><span>(x+2)³</span></span>',
+  '−<span class="fraction"><span>2</span><span>(2x+1)³</span></span>'
+ ],
+ correct:3,
+ answer:'dt/dx=2x+1 ⇒ v=1/(2x+1). a=dv/dt=(dv/dx)v=[−2/(2x+1)²]·[1/(2x+1)]=−2/(2x+1)³.',
+ short:'dt/dx=2x+1 ⇒ v=dx/dt=1/(2x+1). a=v(dv/dx)=[1/(2x+1)]·[−2/(2x+1)²]=−2/(2x+1)³.',
+ brief:[
+  ['Differentiate the given t(x) relation.','dt/dx=2x+1 ⇒ v=dx/dt=1/(2x+1)'],
+  ['Use a=v·(dv/dx), differentiating v with respect to x.','dv/dx=−2/(2x+1)²'],
+  ['Multiply by v.','a=[1/(2x+1)]·[−2/(2x+1)²]=−2/(2x+1)³']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single implicit-relation chain-rule acceleration derivation fully conveyed by the worked steps.',
+ examLabel:'NEET 2025',
+ url:'https://questions.examside.com/past-years/medical/question/pin-some-appropriate-units-time-t-and-position-x-neet-physics-units-and-measurement-tc6rgociu9rpakd9',
+ printedOptionKey:'D',
+ independentAnswer:'t=x²+x ⇒ dt/dx=2x+1 ⇒ v=dx/dt=1/(2x+1). a=dv/dt=(dv/dx)(dx/dt)=(dv/dx)·v. dv/dx=−2/(2x+1)². So a=−2/(2x+1)²·1/(2x+1)=−2/(2x+1)³.',
+ verificationNotes:'Cross-checked numerically at x=1 (t=2): v=1/3. Formula gives a=−2/27≈−0.074, consistent with v decreasing slightly as x increases from 1 (v at x=1.1 is 1/3.2≈0.3125<1/3).'
+});
+neetPyq({family:293,
+ title:'Time to walk up a moving escalator given the two single-mode times',
+ skill:'Combining a walking rate and a conveying rate as reciprocal (rate) sums',
+ difficulty:'Medium',time:120,multi:false,
+ question:'Preeti reached the metro station and found that the escalator was not working. She walked up the stationary escalator in time t₁. On another day, if she remains stationary on the moving escalator, then the escalator takes her up in time t₂. The time taken by her to walk up on the moving escalator will be',
+ options:[
+  '<span class="fraction"><span>t₁t₂</span><span>t₂−t₁</span></span>',
+  '<span class="fraction"><span>t₁t₂</span><span>t₂+t₁</span></span>',
+  't₁ − t₂',
+  '<span class="fraction"><span>t₁+t₂</span><span>2</span></span>'
+ ],
+ correct:1,
+ answer:'Her own walking rate is 1/t₁ (of the stairway per unit time) and the escalator\'s rate is 1/t₂; combined, the rate is 1/t₁+1/t₂, so the time is t₁t₂/(t₁+t₂).',
+ short:'Walking rate=1/t₁, escalator rate=1/t₂. Combined rate=1/t₁+1/t₂=(t₁+t₂)/(t₁t₂). Time=t₁t₂/(t₁+t₂).',
+ brief:[
+  ['Express her walking contribution and the escalator\'s contribution as rates (stairway-lengths per unit time).','walking rate=1/t₁, escalator rate=1/t₂'],
+  ['The two rates add when she walks up the moving escalator.','combined rate=1/t₁+1/t₂'],
+  ['Invert for the time.','t=t₁t₂/(t₁+t₂)']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single combined-rate time calculation fully conveyed by the worked steps.',
+ examLabel:'NEET 2017',
+ url:'https://questions.examside.com/past-years/medical/question/preeti-reached-the-metro-station-and-found-that-the-escalat-neet-physics-motion-in-a-straight-line-o6gmhkxwfnl9vnxb',
+ printedOptionKey:'B',
+ independentAnswer:'Let the stairway length be L. Her walking speed relative to the escalator is L/t₁; the escalator\'s own speed is L/t₂. Walking up the moving escalator, her speed relative to the ground is L/t₁+L/t₂. Time=L/(L/t₁+L/t₂)=1/(1/t₁+1/t₂)=t₁t₂/(t₁+t₂).',
+ verificationNotes:'Cross-checked with t₁=t₂=T (equally fast walking and escalator): formula gives T²/(2T)=T/2, matching the expectation that combining two equal rates halves the time.'
+});
+neetPyq({family:294,
+ title:'Distance travelled under a linearly increasing acceleration',
+ skill:'Double integration of a time-dependent acceleration starting from a nonzero initial velocity',
+ difficulty:'Medium',time:150,multi:false,
+ question:'The acceleration of a particle is increasing linearly with time t as bt. The particle starts from origin with an initial velocity v₀. The distance travelled by the particle in time t will be',
+ options:[
+  'v₀t + <span class="fraction"><span>1</span><span>3</span></span>bt²',
+  'v₀t + <span class="fraction"><span>1</span><span>2</span></span>bt²',
+  'v₀t + <span class="fraction"><span>1</span><span>6</span></span>bt³',
+  'v₀t + <span class="fraction"><span>1</span><span>3</span></span>bt³'
+ ],
+ correct:2,
+ answer:'v=v₀+bt²/2 (integrating a=bt). x=∫v dt=v₀t+bt³/6 (integrating from the origin).',
+ short:'a=bt ⇒ v=v₀+bt²/2. x=v₀t+bt³/6 (integrating v, starting from x=0).',
+ brief:[
+  ['Integrate acceleration once for velocity.','v=v₀+∫bt dt=v₀+bt²/2'],
+  ['Integrate velocity once more for position (starting at x=0).','x=v₀t+bt³/6']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single double-integration distance calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1995',
+ url:'https://questions.examside.com/past-years/medical/question/pthe-acceleration-of-a-particle-is-increasing-linearly-wit-neet-physics-1f2qjrbzmhjin3re',
+ printedOptionKey:'C',
+ independentAnswer:'a(t)=bt. v(t)=v₀+∫₀ᵗ bτ dτ=v₀+bt²/2. x(t)=∫₀ᵗ v(τ)dτ=v₀t+bt³/6 (since x(0)=0).',
+ verificationNotes:'Cross-checked by confirming v=v₀ and x=0 at t=0 (both formulas reduce correctly), and that the velocity never changes sign for b>0, v₀≥0 (since v=v₀+bt²/2≥v₀≥0), so the distance travelled equals this net displacement, not a separate quantity.'
+});
+neetPyq({family:295,
+ title:'Ratio of velocities from the slopes of two displacement-time lines',
+ skill:'Reading velocity as the slope (tangent of the inclination angle) of an x-t graph',
+ difficulty:'Easy',time:90,multi:false,
+ question:'The displacement-time graphs of two moving particles make angles of 30° and 45° with the x-axis as shown in the figure. The ratio of their respective velocity is',
+ options:['√3 : 1','1 : 1','1 : 2','1 : √3'],
+ correct:3,
+ answer:'Velocity = slope = tan(angle). Ratio=tan30°:tan45°=(1/√3):1=1:√3.',
+ short:'v₁=tan30°=1/√3. v₂=tan45°=1. Ratio v₁:v₂=1:√3.',
+ brief:[
+  ['On an x-t graph, velocity is the slope, i.e. the tangent of the line\'s angle with the x-axis.','v₁=tan30°=1/√3, v₂=tan45°=1'],
+  ['Form the ratio.','v₁:v₂=1:√3']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'Both lines\' angles with the x-axis (30° and 45°) are given directly in the question text, so the ratio of velocities is fully determined without needing to see the figure itself.',
+ examLabel:'NEET 2022 Phase 1',
+ url:'https://questions.examside.com/past-years/medical/question/pthe-displacement-time-graphs-of-two-moving-particles-make-neet-physics-motion-in-a-straight-line-6rdtgaiqqbpv0stt',
+ printedOptionKey:'D',
+ independentAnswer:'Velocity equals the slope of an x-t line, i.e. tan(θ) where θ is its angle with the x-axis. v₁=tan30°=1/√3≈0.577, v₂=tan45°=1. Ratio v₁:v₂=(1/√3):1=1:√3.',
+ verificationNotes:'Cross-checked by rationalising: 1:√3 is the same ratio as 1/√3:1, confirming no algebra slip in inverting the tangent values.'
+});
+neetPyq({family:296,
+ title:'Instant of zero acceleration from a position function with two power-law terms',
+ skill:'Differentiating a quadratic-minus-cubic position function twice',
+ difficulty:'Medium',time:120,multi:false,
+ question:'The position x of a particle varies with time (t) as x = at² − bt³. The acceleration will be zero at time t is equal to',
+ options:[
+  '<span class="fraction"><span>a</span><span>3b</span></span>',
+  'zero',
+  '<span class="fraction"><span>2a</span><span>3b</span></span>',
+  '<span class="fraction"><span>a</span><span>b</span></span>'
+ ],
+ correct:0,
+ answer:'v=2at−3bt². a_accel=2a−6bt=0 ⇒ t=a/(3b).',
+ short:'v=2at−3bt². a=2a−6bt. Setting a=0: t=2a/6b=a/(3b).',
+ brief:[
+  ['Differentiate x once for velocity, once more for acceleration.','v=2at−3bt²; a_accel=2a−6bt'],
+  ['Set the acceleration to zero and solve for t.','2a−6bt=0 ⇒ t=a/(3b)']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single stationary-acceleration-instant calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1997',
+ url:'https://questions.examside.com/past-years/medical/question/pthe-position-x-of-a-particle-varies-with-time-t-as-neet-physics-pfcnmcol5fu3dqea',
+ printedOptionKey:'A',
+ independentAnswer:'x=at²−bt³. v=dx/dt=2at−3bt². a_accel=dv/dt=2a−6bt. Setting a_accel=0: 6bt=2a ⇒ t=a/(3b).',
+ verificationNotes:'Cross-checked with a=3,b=1: a_accel=6−6t=0 at t=1, and a/(3b)=3/3=1 — matches.'
+});
+neetPyq({family:297,
+ title:'Ratio of distances in the first four seconds of free fall',
+ skill:'Distance-in-the-nth-second ratio pattern from rest',
+ difficulty:'Easy',time:90,multi:false,
+ question:'The ratio of the distances travelled by a freely falling body in the 1st, 2nd, 3rd and 4th second',
+ options:['1 : 2 : 3 : 4','1 : 4 : 9 : 16','1 : 3 : 5 : 7','1 : 1 : 1 : 1'],
+ correct:2,
+ answer:'Distance in the nth second from rest ∝(2n−1): for n=1,2,3,4 this is 1,3,5,7.',
+ short:'S_n∝(2n−1): n=1→1, n=2→3, n=3→5, n=4→7. Ratio 1:3:5:7.',
+ brief:[
+  ['Distance in the nth second of free fall from rest is proportional to (2n−1).','n=1,2,3,4 give 1,3,5,7'],
+  ['State the ratio.','1:3:5:7']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single standard nth-second-ratio statement fully conveyed by the worked steps.',
+ examLabel:'NEET 2022 Phase 1',
+ url:'https://questions.examside.com/past-years/medical/question/pthe-ratio-of-the-distances-travelled-by-a-freely-falling-neet-physics-motion-in-a-straight-line-av4bfwhxlcdena23',
+ printedOptionKey:'C',
+ independentAnswer:'h(t)=½gt². Distance in second n is h(n)−h(n−1)=½g[n²−(n−1)²]=½g(2n−1), proportional to (2n−1). For n=1,2,3,4: 1,3,5,7.',
+ verificationNotes:'Cross-checked numerically with g=10: h(1)=5, h(2)=20, h(3)=45, h(4)=80, giving per-second distances 5,15,25,35 — ratio 1:3:5:7, matching the formula exactly.'
+});
+neetPyq({family:298,
+ title:'Distance covered while accelerating uniformly between two given speeds',
+ skill:'Average velocity for uniformly accelerated motion between two nonzero speeds',
+ difficulty:'Easy',time:90,multi:false,
+ question:'The velocity of train increases uniformly from 20 km/h to 60 km/h in 4 hours. The distance travelled by the train during this period is',
+ options:['160 km','180 km','100 km','120 km'],
+ correct:0,
+ answer:'Average velocity=(20+60)/2=40 km/h. Distance=40×4=160 km.',
+ short:'Average velocity=(20+60)/2=40 km/h. Distance=40×4h=160 km.',
+ brief:[
+  ['For uniform acceleration, average velocity is the arithmetic mean of the two speeds.','v_avg=(20+60)/2=40 km/h'],
+  ['Distance=average velocity × time.','40×4=160 km']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single uniform-acceleration average-velocity distance calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1994',
+ url:'https://questions.examside.com/past-years/medical/question/pthe-velocity-of-train-increases-uniformly-from-20-kmh-to-neet-physics-o0kwdarqye1jntct',
+ printedOptionKey:'A',
+ independentAnswer:'a=(60−20)/4=10 km/h². s=u t+½at²=20(4)+½(10)(16)=80+80=160 km.',
+ verificationNotes:'Cross-checked using s=average velocity×time: (20+60)/2×4=160 km — matches the ½at² route exactly.'
+});
+neetPyq({family:299,
+ title:'Height of a mid-sequence drop in a regular dripping tap',
+ skill:'Reconstructing the drop interval from a stated simultaneous condition, then applying free fall to one drop',
+ difficulty:'Hard',time:180,multi:false,
+ question:'The water drop falls at regular intervals from a tap 5 m above the ground. The third drop is leaving the tap at instant the first drop touches the ground. How far above the ground is the second drop at that instant?',
+ options:['3.75 m','4.00 m','1.25 m','2.50 m'],
+ correct:0,
+ answer:'Time to fall 5m: T=1s. Since the 3rd drop just leaves as the 1st lands, the 1st drop has fallen for 2 intervals: interval=T/2=0.5s. The 2nd drop has then fallen for 1 interval=0.5s, covering ½(10)(0.5)²=1.25m, leaving it 5−1.25=3.75 m up.',
+ short:'T (5m fall)=1s. Drop interval=T/2=0.5s (two intervals between 1st leaving and landing). 2nd drop has fallen 0.5s: ½(10)(0.5)²=1.25m. Height above ground=5−1.25=3.75m.',
+ brief:[
+  ['Find the time for one drop to fall the full 5 m.','5=½(10)T² ⇒ T=1 s'],
+  ['The 1st drop has been falling for two drop-intervals when the 3rd just leaves (and the 1st lands); find the interval.','2(interval)=1s ⇒ interval=0.5 s'],
+  ['The 2nd drop has then been falling for one interval (0.5 s); find how far it has fallen and subtract from 5 m.','fallen=½(10)(0.5)²=1.25 m ⇒ height=5−1.25=3.75 m']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single regular-dripping-tap timing problem fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1995',
+ url:'https://questions.examside.com/past-years/medical/question/pthe-water-drop-falls-at-regular-intervals-from-a-tap-5-m-neet-physics-deigf3r81fz6ucne',
+ printedOptionKey:'A',
+ independentAnswer:'Time for one drop to fall 5 m: 5=½(10)T² ⇒ T²=1 ⇒ T=1 s. With drops released at regular interval Δ, the 1st drop has fallen for time T=1s when it lands, which must equal 2Δ (since the 3rd drop, two intervals behind the 1st, is just leaving) ⇒ Δ=0.5 s. At that instant, the 2nd drop (one interval behind the 1st) has been falling for T−Δ=0.5 s, covering ½(10)(0.5)²=1.25 m, so it is 5−1.25=3.75 m above the ground.',
+ verificationNotes:'Cross-checked the interval logic independently: if drops leave at t=0, 0.5, 1.0, 1.5... s, drop 1 lands at t=1s exactly when drop 3 (released at t=1s) leaves — consistent with the problem statement — and drop 2 (released at t=0.5s) has fallen for 0.5s at t=1s, covering 1.25m, confirming 3.75m remaining above ground.'
+});
+neetPyq({family:300,
+ title:'Bus service period and bus speed from overtaking and oncoming intervals',
+ skill:'Relating relative-speed observation intervals to a regularly spaced fleet',
+ difficulty:'Hard',time:210,multi:false,
+ question:'Two cities X and Y are connected by a regular bus service with a bus leaving in either direction every T min. A girl is driving a scooter with a speed of 60 km/h in the direction X to Y and notices that a bus goes past her every 30 minutes in the direction of her motion, and every 10 minutes in the opposite direction. Choose the correct option for the period T of the bus service and the speed (assumed constant) of the buses.',
+ options:['T = 10 min, bus speed = 90 km/h','T = 15 min, bus speed = 120 km/h','T = 9 min, bus speed = 40 km/h','T = 25 min, bus speed = 100 km/h'],
+ correct:1,
+ answer:'Let bus speed u and scooter speed v=60. Gap between consecutive buses=uT. Same-direction: uT/(u−v)=30; opposite: uT/(u+v)=10. Dividing, (u+v)/(u−v)=3 ⇒ u=2v=120 km/h. Then uT=10(u+v)=10(180)=1800 ⇒ T=1800/120=15 min.',
+ short:'uT/(u−v)=30 and uT/(u+v)=10 ⇒ (u+v)=3(u−v) ⇒ u=2v=120 km/h. uT=10(u+v)=1800 ⇒ T=15 min.',
+ brief:[
+  ['Let bus speed be u and gap between consecutive buses be uT; write the same-direction and opposite-direction overtaking-interval equations.','uT/(u−v)=30, uT/(u+v)=10, with v=60'],
+  ['Divide the two equations to eliminate uT.','(u+v)/(u−v)=3 ⇒ u=2v=120 km/h'],
+  ['Substitute back to find T.','uT=10(u+v)=1800 ⇒ T=1800/120=15 min']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single relative-speed bus-service derivation fully conveyed by the worked steps.',
+ examLabel:'NEET 2025',
+ url:'https://questions.examside.com/past-years/medical/question/ptwo-cities-x-and-y-are-connected-by-a-regular-bus-ser-neet-physics-units-and-measurement-xiw7eadzob34yga7',
+ printedOptionKey:'B',
+ independentAnswer:'Let the (constant) bus speed be u and the fixed gap between consecutive buses (in either direction) be d=uT. Relative to the scooter (speed v=60 km/h, same direction as the service), a same-direction bus is overtaken at relative speed (u−v), observed every d/(u−v)=30 min; an opposite-direction bus approaches at (u+v), observed every d/(u+v)=10 min. Dividing: (u+v)/(u−v)=30/10=3 ⇒ u+v=3u−3v ⇒ 4v=2u ⇒ u=2v=120 km/h. Then d=uT=10(u+v)=10(180)=1800 km·min (in consistent units), so T=1800/120=15 min.',
+ verificationNotes:'Cross-checked the two interval conditions directly with u=120, v=60, T=15 min: gap d=uT=120×(15/60)=30 km. Same-direction relative speed=60 km/h ⇒ interval=30/60 h=30 min ✓. Opposite-direction relative speed=180 km/h ⇒ interval=30/180 h=10 min ✓ — both match the stated observations exactly.'
+});
+neetPyq({family:301,
+ title:'Ratio of distances in the 4th and 5th second of free fall',
+ skill:'Distance-in-the-nth-second ratio for free fall from rest',
+ difficulty:'Easy',time:90,multi:false,
+ question:'What will be the ratio of the distance moved by a freely falling body from rest in 4th and 5th seconds of journey?',
+ options:['4 : 5','7 : 9','16 : 25','1 : 1'],
+ correct:1,
+ answer:'S_n∝(2n−1): S₄/S₅=(2×4−1)/(2×5−1)=7/9.',
+ short:'S_n=(g/2)(2n−1). S₄=(g/2)(7). S₅=(g/2)(9). Ratio=7/9.',
+ brief:[
+  ['Distance in the nth second from rest is S_n=(g/2)(2n−1).','S₄=(g/2)(7), S₅=(g/2)(9)'],
+  ['Take the ratio.','S₄:S₅=7:9']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single nth-second distance-ratio calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 1989',
+ url:'https://questions.examside.com/past-years/medical/question/pwhat-will-be-the-ratio-of-the-distance-moved-by-a-freely-neet-physics-occbvbbbfs9s5xnq',
+ printedOptionKey:'B',
+ independentAnswer:'From rest, S_n=(g/2)(2n−1). S₄=(g/2)(7), S₅=(g/2)(9). S₄:S₅=7:9.',
+ verificationNotes:'Cross-checked numerically with g=10: S₄=35m, S₅=45m, ratio 35:45=7:9 — matches.'
+});
+neetPyq({family:302,
+ title:'Ordering fall distances by reaction time for a dropped ruler',
+ skill:'Distance from rest (∝ reaction time squared) is monotonic in reaction time',
+ difficulty:'Medium',time:150,multi:false,
+ question:'When a ruler falls vertically, 5 different persons catch it with different reaction times. A. Person A has reaction time of 0.20 s. B. Person B has reaction time of 0.22 s. C. Person C has reaction time of 0.18 s. D. Person D has reaction time of 0.19 s. E. Person E has reaction time of 0.21 s. What is the correct order of the distance travelled by the ruler for each person?',
+ options:['B > E > A > C > D','C > D > A > B > E','B > E > A > D > C','C > D > A > E > B'],
+ correct:2,
+ answer:'Distance=½g(reaction time)², an increasing function of reaction time, so the order of distance matches the order of reaction time: B(0.22)>E(0.21)>A(0.20)>D(0.19)>C(0.18).',
+ short:'Distance fallen ∝ (reaction time)², so larger reaction time ⇒ larger distance. Reaction times, descending: B(0.22), E(0.21), A(0.20), D(0.19), C(0.18).',
+ brief:[
+  ['Distance fallen in free fall from rest is ½g t², an increasing function of the reaction time t.','larger reaction time ⇒ larger distance'],
+  ['Order the five reaction times from largest to smallest.','B(0.22) > E(0.21) > A(0.20) > D(0.19) > C(0.18)']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single reaction-time-ordering argument fully conveyed by the worked steps.',
+ examLabel:'NEET 2026',
+ url:'https://questions.examside.com/past-years/medical/question/pwhen-a-ruler-falls-vertically-5-different-persons-catch-neet-physics-units-and-measurement-zrjs0owqhnor8eps',
+ printedOptionKey:'C',
+ independentAnswer:'Distance fallen before being caught is d=½g t_r², monotonically increasing in the reaction time t_r for all the small positive reaction times given here. Sorting the given reaction times descending: B=0.22, E=0.21, A=0.20, D=0.19, C=0.18 ⇒ distance order B>E>A>D>C.',
+ verificationNotes:'Cross-checked by computing d=½(10)t_r² for each: A=0.20m, B=0.242m, C=0.162m, D=0.1805m, E=0.2205m — ranking B(0.242)>E(0.2205)>A(0.20)>D(0.1805)>C(0.162), confirming B>E>A>D>C exactly.'
+});
+neetPyq({family:303,
+ title:'Long-term velocity trend from a sum of growing and decaying exponentials',
+ skill:'Identifying which exponential term dominates as t→∞',
+ difficulty:'Medium',time:150,multi:false,
+ question:'The displacement x of a particle varies with time t as x = ae^(αt) + be^(−βt), where a, b, α and β are positive constants. The velocity of the particle will',
+ options:['be independent of α','drop to zero when β = α','go on decreasing with time','go on increasing with time.'],
+ correct:3,
+ answer:'v=aαe^(αt)−bβe^(−βt). As t→∞, the growing term aαe^(αt) dominates (α>0), so v increases without bound.',
+ short:'v=dx/dt=aαe^(αt)−bβe^(−βt). The first term grows (α>0) while the second decays to 0, so for large t, v keeps increasing.',
+ brief:[
+  ['Differentiate x once for velocity.','v=aαe^(αt)−bβe^(−βt)'],
+  ['As t increases, the first (growing exponential) term dominates while the second decays toward zero.','velocity goes on increasing with time']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single long-term-dominant-term argument fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2005',
+ url:'https://questions.examside.com/past-years/medical/question/the-displacement-x-of-a-particle-varies-with-time-t-as-x-a-neet-physics-motion-in-a-straight-line-gisupd9mmkziu4ad',
+ printedOptionKey:'D',
+ independentAnswer:'x=ae^(αt)+be^(−βt), with a,b,α,β>0. v=dx/dt=aαe^(αt)−bβe^(−βt). The second term →0 as t→∞ (since β>0), while the first term aαe^(αt)→∞ (since α>0), so v is eventually dominated by the growing term and increases without bound as t→∞.',
+ verificationNotes:'Cross-checked numerically with a=b=1, α=1, β=2: v(0)=1(1)−1(2)=−1; v(1)=e−2e⁻²≈2.72−0.27≈2.45; v(3)≈e³−2e⁻⁶≈20.1−0.005≈20.1 — clearly increasing as t grows, confirming the dominance argument.'
+});
+neetPyq({family:304,
+ title:'Distance travelled in a specific second from rest under a fractional acceleration',
+ skill:'Distance in the nth second of uniformly accelerated motion from rest',
+ difficulty:'Easy',time:90,multi:false,
+ question:'The distance travelled by a particle starting from rest and moving with an acceleration 4/3 m/s², in the third second is',
+ options:['10/3 m','19/3 m','6 m','4 m'],
+ correct:0,
+ answer:'S_n=(a/2)(2n−1). With a=4/3, n=3: S₃=(2/3)(5)=10/3 m.',
+ short:'S_n=(a/2)(2n−1). a=4/3, n=3: S₃=(2/3)(5)=10/3 m.',
+ brief:[
+  ['Distance in the nth second from rest is S_n=(a/2)(2n−1).','with a=4/3, n=3'],
+  ['Substitute and simplify.','S₃=(4/3)/2 × 5 = (2/3)(5)=10/3 m']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single nth-second distance calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2008',
+ url:'https://questions.examside.com/past-years/medical/question/the-distance-travelled-by-a-particle-starting-from-rest-and-neet-physics-motion-in-a-straight-line-9vnwfyfblce35vh0',
+ printedOptionKey:'A',
+ independentAnswer:'From rest, S_n=(a/2)(2n−1). With a=4/3 m/s² and n=3: S₃=(4/3)/2 × (2×3−1)=(2/3)(5)=10/3 m.',
+ verificationNotes:'Cross-checked by computing cumulative distances directly: x(2)=½(4/3)(4)=8/3 m, x(3)=½(4/3)(9)=6 m. S₃=x(3)−x(2)=6−8/3=10/3 m — matches.'
+});
+neetPyq({family:305,
+ title:'Position reached at the instant of maximum speed along the +x direction',
+ skill:'Maximising speed by setting acceleration to zero, then evaluating position there',
+ difficulty:'Medium',time:120,multi:false,
+ question:'The position x of a particle with respect to time t along x-axis is given by x = 9t² − t³ where x is in metres and t in seconds. What will be the position of this particle when it achieves maximum speed along the +x direction?',
+ options:['54 m','81 m','24 m','32 m'],
+ correct:0,
+ answer:'v=18t−3t². Max speed: dv/dt=18−6t=0 ⇒ t=3. x(3)=81−27=54 m.',
+ short:'v=18t−3t². Maximum when a=18−6t=0 ⇒ t=3. x(3)=9(9)−27=81−27=54 m.',
+ brief:[
+  ['Differentiate x for velocity.','v=18t−3t²'],
+  ['Maximise v: set its derivative (acceleration) to zero.','a=18−6t=0 ⇒ t=3'],
+  ['Evaluate the position at that instant.','x(3)=9(3)²−(3)³=81−27=54 m']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single maximum-speed-then-position calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2007',
+ url:'https://questions.examside.com/past-years/medical/question/three-positions-x-of-a-particle-with-respect-to-time-t-along-neet-physics-motion-in-a-straight-line-pccib2rt1nx5l1by',
+ printedOptionKey:'A',
+ independentAnswer:'x=9t²−t³. v=dx/dt=18t−3t². For maximum v, dv/dt=18−6t=0 ⇒ t=3 s (and this is a maximum since the second derivative d²v/dt²=−6<0). x(3)=9(3)²−(3)³=81−27=54 m.',
+ verificationNotes:'Cross-checked by evaluating v near t=3: v(2.9)≈26.97; v(3)=27; v(3.1)≈26.97 — v is indeed at a local maximum at t=3, confirming the answer.'
+});
+neetPyq({family:306,
+ title:'Ratio of fall times from two different heights',
+ skill:'Time of free fall scales with the square root of the height',
+ difficulty:'Easy',time:90,multi:false,
+ question:'Two bodies A (of mass 1 kg) and B (of mass 3 kg) are dropped from heights of 16 m and 25 m, respectively. The ratio of the time taken by them to reach the ground is',
+ options:['4/5','5/4','12/5','5/12'],
+ correct:0,
+ answer:'t∝√h (mass is irrelevant in free fall). t_A/t_B=√(16/25)=4/5.',
+ short:'h=½gt² ⇒ t∝√h. t_A/t_B=√(16/25)=4/5.',
+ brief:[
+  ['Free-fall time depends only on height, not mass.','t=√(2h/g) ⇒ t∝√h'],
+  ['Take the ratio of the two heights\' square roots.','t_A/t_B=√(16/25)=4/5']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single free-fall time-ratio calculation fully conveyed by the worked steps.',
+ examLabel:'AIPMT 2006',
+ url:'https://questions.examside.com/past-years/medical/question/two-bodies-a-of-mass-1-kg-and-b-of-mass-3-kg-are-dropped-neet-physics-motion-in-a-straight-line-ddtbacqjljqmj43s',
+ printedOptionKey:'A',
+ independentAnswer:'t=√(2h/g), independent of mass. t_A/t_B=√(h_A/h_B)=√(16/25)=4/5.',
+ verificationNotes:'Cross-checked numerically with g=10: t_A=√(3.2)≈1.789s, t_B=√(5)≈2.236s, ratio≈0.8=4/5 — matches.'
+});
+neetPyq({family:307,
+ title:'Instant at which two differently accelerating cars share the same velocity',
+ skill:'Equating two velocity functions derived from different position functions',
+ difficulty:'Medium',time:120,multi:false,
+ question:'Two cars P and Q start from a point at the same time in a straight line and their positions are represented by x_P(t) = (at + bt²) and x_Q(t) = (ft − t²). At what time do the cars have the same velocity?',
+ options:[
+  '<span class="fraction"><span>a+f</span><span>2(b−1)</span></span>',
+  '<span class="fraction"><span>a−f</span><span>2(1+b)</span></span>',
+  '<span class="fraction"><span>f−a</span><span>2(1−b)</span></span>',
+  '<span class="fraction"><span>f−a</span><span>2(1+b)</span></span>'
+ ],
+ correct:3,
+ answer:'v_P=a+2bt. v_Q=f−2t. Equal: a+2bt=f−2t ⇒ 2t(b+1)=f−a ⇒ t=(f−a)/(2(b+1)).',
+ short:'v_P=a+2bt. v_Q=f−2t. Setting equal: 2t(b+1)=f−a ⇒ t=(f−a)/(2(b+1)).',
+ brief:[
+  ['Differentiate each position function for velocity.','v_P=a+2bt, v_Q=f−2t'],
+  ['Set the two velocities equal and solve for t.','a+2bt=f−2t ⇒ 2t(b+1)=f−a ⇒ t=(f−a)/(2(b+1))']
+ ],
+ diagram:null,p:null,
+ noDiagramReason:'A single equal-velocity-instant calculation fully conveyed by the worked steps.',
+ examLabel:'NEET 2016 Phase 2',
+ url:'https://questions.examside.com/past-years/medical/question/two-cars-p-and-q-start-from-a-point-at-the-same-time-in-a-st-neet-physics-motion-in-a-straight-line-blnwqyzfh6gwzxtf',
+ printedOptionKey:'D',
+ independentAnswer:'v_P=dx_P/dt=a+2bt. v_Q=dx_Q/dt=f−2t. Setting v_P=v_Q: a+2bt=f−2t ⇒ 2bt+2t=f−a ⇒ 2t(b+1)=f−a ⇒ t=(f−a)/(2(b+1)).',
+ verificationNotes:'Cross-checked with a=0,b=1,f=8 (so v_P=2t, v_Q=8−2t): formula gives t=(8−0)/(2×2)=2, and directly solving 2t=8−2t ⇒ 4t=8 ⇒ t=2 — matches.'
+});
 </script>
 <script>/* Diagram recipes for Motion in 1D.
 
@@ -10239,6 +11491,56 @@ const familyTopics={
  242:"Relative velocity and acceleration of two bodies",
  243:"Velocity and acceleration from position or velocity functions",
  257:"Relative velocity and acceleration of two bodies",
+ 258:"Equations of uniformly accelerated motion",
+ 259:"Equations of uniformly accelerated motion",
+ 260:"Equations of uniformly accelerated motion",
+ 261:"Equations of uniformly accelerated motion",
+ 262:"Relative velocity and acceleration of two bodies",
+ 263:"Average and instantaneous velocity and speed",
+ 264:"Average and instantaneous velocity and speed",
+ 265:"Equations of uniformly accelerated motion",
+ 266:"Average and instantaneous velocity and speed",
+ 267:"Velocity and acceleration from position or velocity functions",
+ 268:"Equations of uniformly accelerated motion",
+ 269:"Equations of uniformly accelerated motion",
+ 270:"Equations of uniformly accelerated motion",
+ 271:"Equations of uniformly accelerated motion",
+ 272:"Average and instantaneous velocity and speed",
+ 273:"Equations of uniformly accelerated motion",
+ 274:"Displacement and distance by integration",
+ 275:"Velocity and acceleration from position or velocity functions",
+ 276:"Equations of uniformly accelerated motion",
+ 277:"Equations of uniformly accelerated motion",
+ 278:"Equations of uniformly accelerated motion",
+ 279:"Equations of uniformly accelerated motion",
+ 280:"Average and instantaneous velocity and speed",
+ 281:"Equations of uniformly accelerated motion",
+ 282:"Average and instantaneous velocity and speed",
+ 283:"Equations of uniformly accelerated motion",
+ 284:"Average and instantaneous velocity and speed",
+ 285:"Equations of uniformly accelerated motion",
+ 286:"Equations of uniformly accelerated motion",
+ 287:"Velocity and acceleration from position or velocity functions",
+ 288:"Velocity and acceleration from position or velocity functions",
+ 289:"Relative motion in an accelerating frame",
+ 290:"Relative velocity and acceleration of two bodies",
+ 291:"Equations of uniformly accelerated motion",
+ 292:"Velocity and acceleration from position or velocity functions",
+ 293:"Average and instantaneous velocity and speed",
+ 294:"Displacement and distance by integration",
+ 295:"Reading and interpreting motion graphs",
+ 296:"Velocity and acceleration from position or velocity functions",
+ 297:"Equations of uniformly accelerated motion",
+ 298:"Equations of uniformly accelerated motion",
+ 299:"Equations of uniformly accelerated motion",
+ 300:"Relative velocity and acceleration of two bodies",
+ 301:"Equations of uniformly accelerated motion",
+ 302:"Equations of uniformly accelerated motion",
+ 303:"Velocity and acceleration from position or velocity functions",
+ 304:"Equations of uniformly accelerated motion",
+ 305:"Velocity and acceleration from position or velocity functions",
+ 306:"Equations of uniformly accelerated motion",
+ 307:"Velocity and acceleration from position or velocity functions",
 };
 questions.forEach(q=>{
  q.topic=familyTopics[q.family];
